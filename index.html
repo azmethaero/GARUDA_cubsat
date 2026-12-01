@@ -10,91 +10,122 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/garuda.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="assets/garuda.js"></script>
   <style>
-    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px}
-    .opts{display:grid;gap:12px;margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-    .opt{font:inherit;text-align:left;cursor:pointer;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;transition:transform .15s,border-color .15s,box-shadow .15s}
-    .opt:hover,.opt:focus-visible{transform:translateY(-2px);border-color:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 25%,transparent);outline:none}
-    .opt b{display:block;font-size:18px;margin-top:6px}.opt span{font-size:13px;color:var(--mut)}
-    .row{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-    h1{margin:8px 0 2px;font-size:27px;letter-spacing:.04em}
+    :root { --bg:#fafafa; --card:#ffffff; --tx:#18181b; --mut:#52525b; --line:#e4e4e7; --acc:#7f1d1d; --acc2:#334155; --shadow:none; }
+    :root[data-theme="dark"] { --bg:#18181b; --card:#202024; --tx:#f4f4f5; --mut:#a1a1aa; --line:#3f3f46; --acc:#b4534b; --acc2:#94a3b8; --shadow:none; }
+    html, body { background:var(--bg); color:var(--tx); margin:0; font-family:Saira, system-ui, -apple-system, Segoe UI, sans-serif; min-height:100vh; transition:background-color .35s, color .35s; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); transition:background-color .35s, border-color .35s; }
+    .muted { color:var(--mut); }
+    img.logo-l { mix-blend-mode:multiply; } img.logo-d { mix-blend-mode:screen; }
+    .logo-d { display:none; } :root[data-theme="dark"] .logo-d { display:block; } :root[data-theme="dark"] .logo-l { display:none; }
+    .go { display:block; text-decoration:none; color:var(--tx); border:1px solid var(--line); border-radius:14px; padding:18px; background:var(--card); transition:transform .15s, border-color .15s, box-shadow .15s; }
+    .go:hover, .go:focus-visible { border-color:var(--acc2); outline:2px solid var(--acc2); outline-offset:2px; }
+    .btn { font:inherit; font-weight:600; padding:9px 14px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--tx); cursor:pointer; text-decoration:none; }
+    .btn.primary { background:var(--acc); border-color:var(--acc); color:#fff; }
+    .field { box-sizing:border-box; width:100%; margin-top:6px; padding:10px 12px; border-radius:9px; border:1px solid var(--line); background:var(--bg); color:var(--tx); font:inherit; }
+    .field:focus { outline:2px solid var(--acc2); outline-offset:1px; }
+    .overlay { position:fixed; inset:0; background:rgba(2,6,23,.6); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; overflow:auto; }
+    .overlay[hidden] { display:none; }
+    .pop { width:100%; max-width:640px; padding:26px 26px 20px; animation:pop .25s ease-out; }
+    @keyframes pop { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+    footer { text-align:center; padding:22px 16px 30px; color:var(--mut); font-size:14px; border-top:1px solid var(--line); margin-top:24px; }
   </style>
 </head>
 <body>
-  <header class="top wrap">
-    <strong style="letter-spacing:.12em">G.A.R.U.D.A.</strong>
-    <div style="display:flex;gap:8px"><button class="btn" id="openWelcome" type="button">Welcome</button><button class="btn" id="theme" type="button">🌙 Night mode</button></div>
+  <header style="max-width:1000px;margin:0 auto;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:12px">
+      <img class="logo-l" src="assets/logo-light.webp" alt="G.A.R.U.D.A. logo" style="height:56px;width:auto">
+      <img class="logo-d" src="assets/logo-dark.webp" alt="G.A.R.U.D.A. logo" style="height:56px;width:auto">
+      <div><div style="font-weight:800;font-size:20px;letter-spacing:.12em">G.A.R.U.D.A.</div><div class="muted" style="font-size:13px">Ground-link Automated Receiver &amp; Unified Data Analyzer</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="openWelcome" type="button">Welcome</button>
+      <button class="btn" id="theme" type="button">Night mode</button>
+    </div>
   </header>
-  <main class="wrap" style="flex:1"><p class="muted" style="text-align:center;margin-top:40px">Pick an option in the welcome window to get started.</p></main>
+
+  <main style="max-width:1000px;margin:0 auto;padding:8px 16px 0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <a class="go" href="testing-lab.html">
+      
+      <div style="font-weight:700;font-size:18px;margin-top:6px">CubeSat Testing Lab</div>
+      <div class="muted" style="font-size:14px;margin-top:4px">Review sensor readings, run guided checks, and test the reaction wheel.</div>
+    </a>
+    <a class="go" href="telemetry.html">
+      
+      <div style="font-weight:700;font-size:18px;margin-top:6px">CubeSat Telemetry</div>
+      <div class="muted" style="font-size:14px;margin-top:4px">Watch live LoRa packets, graphs, the 3D view and the map, then save your data.</div>
+    </a>
+  </main>
+
   <footer>Created by Niranjan CS.</footer>
 
-  <!-- The welcome window. Step 1 = pick a section. Step 2 = tell us who is working. -->
-  <div class="ov" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welTitle">
-    <div class="card pop" style="padding:26px 26px 20px">
-      <div id="step1" style="text-align:center">
-        <img class="logo-l" src="assets/logo-light.webp" alt="G.A.R.U.D.A. logo" style="height:120px;width:auto">
-        <img class="logo-d" src="assets/logo-dark.webp" alt="G.A.R.U.D.A. logo" style="height:120px;width:auto;margin:0 auto">
-        <h1 id="welTitle">Welcome to G.A.R.U.D.A.</h1>
+  <!-- The welcome pop-up. It shows every time the site opens. -->
+  <div class="overlay" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+    <div class="card pop">
+      <div style="text-align:center">
+        <img class="logo-l" src="assets/logo-light.webp" alt="G.A.R.U.D.A. logo" style="height:92px;width:auto">
+        <img class="logo-d" src="assets/logo-dark.webp" alt="G.A.R.U.D.A. logo" style="height:92px;width:auto">
+        <h1 id="welTitle" style="margin:8px 0 2px;font-size:26px;letter-spacing:.04em">Welcome to G.A.R.U.D.A.</h1>
         <div style="font-weight:600;color:var(--acc2)">Ground-link Automated Receiver &amp; Unified Data Analyzer</div>
-        <p class="muted" style="margin:10px 0 0">Plug in, test, calibrate, and take data, all in one friendly place.</p>
-        <div class="opts" style="text-align:left">
-          <button class="opt" type="button" data-mode="lab"><div style="font-size:26px">🧪</div><b>CubeSat Testing Lab</b><span>Check every sensor, calibrate like a drone, and test the reaction wheel.</span></button>
-          <button class="opt" type="button" data-mode="telemetry"><div style="font-size:26px">📡</div><b>CubeSat Telemetry</b><span>Watch live packets, graphs, the 3D view and the map, then save your data.</span></button>
-        </div>
+        <p class="muted" style="margin:10px 0 0;font-size:15px">Connect a CubeSat, check its sensors, and review live telemetry.</p>
       </div>
-      <div id="step2" hidden>
-        <h2 id="formTitle" style="margin:0 0 4px"></h2>
-        <p class="muted" id="formSub" style="margin:0"></p>
-        <div id="formFields"></div>
-        <p class="muted sm">These details are saved on this computer and added to every download, with the date and time.</p>
-        <div class="row"><button class="btn" id="formBack" type="button">Back</button><button class="btn primary" id="formGo" type="button"></button></div>
+
+      <div style="display:grid;gap:10px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <a class="go" href="testing-lab.html" style="padding:14px">
+          <div style="font-weight:700">CubeSat Testing Lab</div>
+          <div class="muted" style="font-size:13px;margin-top:3px">Health checks, reaction wheel, IMU and altimeter calibration.</div>
+        </a>
+        <a class="go" href="telemetry.html" style="padding:14px">
+          <div style="font-weight:700">CubeSat Telemetry</div>
+          <div class="muted" style="font-size:13px;margin-top:3px">Live packets, charts, 3D view, map, and data export.</div>
+        </a>
       </div>
-      <div class="muted sm" style="text-align:center;margin-top:16px">Created by Niranjan CS.</div>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="font-weight:700;margin-bottom:2px">Name your mission</div>
+        <div class="muted" style="font-size:13px">These names are saved on this computer and show on every download, with the date and time.</div>
+        <label style="display:block;margin-top:10px;font-size:14px;font-weight:600">Testing lab name
+          <input class="field" id="labName" placeholder="e.g. Bench Lab 1" autocomplete="off" maxlength="60"></label>
+        <label style="display:block;margin-top:10px;font-size:14px;font-weight:600">CubeSat name
+          <input class="field" id="cubesatName" placeholder="e.g. Nano-1" autocomplete="off" maxlength="60"></label>
+        <label style="display:block;margin-top:10px;font-size:14px;font-weight:600">Operator / team <span class="muted" style="font-weight:400">(optional)</span>
+          <input class="field" id="operator" placeholder="e.g. Niranjan's team" autocomplete="off" maxlength="60"></label>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
+        <button class="btn primary" id="continueBtn" type="button">Let's go!</button>
+      </div>
+      <div class="muted" style="text-align:center;margin-top:14px;font-size:13px">Created by Niranjan CS.</div>
     </div>
   </div>
 
   <script>
     const $ = id => document.getElementById(id);
-    const COPY = {
-      lab: { title: 'Let\u2019s set up your testing lab', sub: 'Tell us who is testing, and which CubeSat is on the bench.', go: 'Enter the testing lab', page: 'testing-lab.html' },
-      telemetry: { title: 'Before we open telemetry', sub: 'Tell us who is on the ground station today.', go: 'Open telemetry', page: 'telemetry.html' }
-    };
-    let mode = 'lab';
-    function showStep1() { $('step1').hidden = false; $('step2').hidden = true; $('welcome').hidden = false; }
-    // Step 2 asks different questions for the lab and for telemetry.
-    function openForm(m) {
-      mode = m;
-      $('step1').hidden = true; $('step2').hidden = false; $('welcome').hidden = false;
-      $('formTitle').textContent = COPY[m].title; $('formSub').textContent = COPY[m].sub; $('formGo').textContent = COPY[m].go;
-      $('formFields').innerHTML = GARUDA.formHtml(m);
-      const first = $('formFields').querySelector('input'); if (first) first.focus();
-    }
-    function go() {
-      GARUDA.setNames(GARUDA.readForm($('formFields')));
-      GARUDA.pass(mode);
-      location.href = COPY[mode].page;
-    }
-    document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => openForm(b.dataset.mode)));
-    $('formBack').addEventListener('click', showStep1);
-    $('formGo').addEventListener('click', go);
-    $('formFields').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    $('openWelcome').addEventListener('click', showStep1);
+    // Pre-fill the names that were saved last time.
+    const saved = GARUDA.names();
+    $('labName').value = saved.lab; $('cubesatName').value = saved.cubesat; $('operator').value = saved.operator;
+    // Names save as you type, so nothing gets lost.
+    const saveNames = () => GARUDA.setNames({ lab: $('labName').value.trim(), cubesat: $('cubesatName').value.trim(), operator: $('operator').value.trim() });
+    ['labName', 'cubesatName', 'operator'].forEach(id => $(id).addEventListener('input', saveNames));
 
-    // Light and night mode, remembered on this computer.
+    $('continueBtn').addEventListener('click', () => { $('welcome').hidden = true; });
+    $('openWelcome').addEventListener('click', () => { $('welcome').hidden = false; $('labName').focus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') $('welcome').hidden = true; });
+    $('welcome').addEventListener('click', e => { if (e.target === $('welcome')) $('welcome').hidden = true; });
+
+    // Light and night modes. The choice is remembered on this computer.
     function setTheme(t) {
       document.documentElement.dataset.theme = t;
-      $('theme').textContent = t === 'dark' ? '\u2600 Day mode' : '\uD83C\uDF19 Night mode';
+      $('theme').textContent = t === 'dark' ? 'Day mode' : 'Night mode';
       try { localStorage.setItem('garuda-theme', t); } catch (e) { /* ignore */ }
     }
     $('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-    let th = null; try { th = localStorage.getItem('garuda-theme'); } catch (e) { /* ignore */ }
+    let th = null;
+    try { th = localStorage.getItem('garuda-theme'); } catch (e) { /* ignore */ }
     setTheme(th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-
-    // Sent back here because a page needs its details? Jump straight to the right questions.
-    const want = new URLSearchParams(location.search).get('go');
-    if (want && COPY[want]) openForm(want);
   </script>
 </body>
 </html>
