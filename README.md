@@ -2,68 +2,68 @@
 
 **Ground-link Automated Receiver & Unified Data Analyzer**
 
-Plug in, test, calibrate, take data.
+A browser based ground station for receiving CubeSat telemetry, running guided bench checks, and exporting test results.
 
-Created by Niranjan CS.
+## Run the site
 
-## How it works
+1. Serve this folder from a local static server, or publish it with GitHub Pages. Opening pages through `file://` is not suitable for Web Serial; the browser requires a secure context such as HTTPS or localhost.
+2. Open `index.html`, choose **CubeSat Testing Lab** or **CubeSat Telemetry**, and enter the mission details used in exports.
+3. Connect the board from Chrome or Edge on a desktop computer. Choose the same baud rate configured in the firmware (default 115200).
 
-1. Open `index.html`. A welcome window shows the logo, the name and two options.
-2. Pick **CubeSat Testing Lab** or **CubeSat Telemetry**.
-3. Fill in your details, then the page opens:
-   - Testing Lab asks: team name, team ID, lab name, CubeSat name.
-   - Telemetry asks: team name, team ID, your name (person on duty), CubeSat name.
+## Serial connection
 
-Your details are saved on your computer and added to every download (CSV, JSON, Excel, logs) together with the date and time.
+Both pages use the browser Web Serial API. They request 8 data bits, no parity, one stop bit, and the selected baud rate. On connection they try DTR on and RTS off; on clean disconnect they try to lower both lines. USB bridges that do not expose these signals are supported.
 
-## CubeSat Testing Lab
+Only one application can generally own a serial port at a time. Close Arduino IDE Serial Monitor, other terminal programs, and earlier browser tabs before connecting. If the picker opens but the port fails, check the selected device, baud rate, USB data cable, board power, and browser permission. Noisy sensor signals, grounding, isolation, pull-downs, and UART contention depend on the actual board schematic and firmware; the website cannot correct electrical faults. Keep the USB ground and sensor power arrangement consistent with the board design, and consult its electrical documentation before adding isolation or pull-down components.
 
-Small tab buttons run across the top:
+Telemetry is one JSON or CSV line per packet. JSON fields include `temp, hum, ax, ay, az, gx, gy, gz, mx, my, mz, hdg, alt, lat, lon, batt, wheel, rssi, snr, gps_fix`. The lab can send line commands such as `CMD LED_ON` and expects a JSON acknowledgement such as `{"ack":"LED_ON","ok":true}`.
 
-| Tab | What it does |
+## GitHub Pages deployment
+
+All local image, stylesheet, script, and page links are relative, which supports repository subpaths. The repository includes `.nojekyll` already. Keep filename capitalization consistent when adding assets; GitHub Pages runs on a case sensitive filesystem. Third party fonts and chart/export libraries currently load from CDNs, so those features need internet access.
+
+For a new repository, run these commands from this folder after creating an empty GitHub repository:
+
+```powershell
+git init
+git add .
+git commit -m "Prepare GARUDA site"
+git branch -M main
+git remote add origin https://github.com/USERNAME/REPOSITORY.git
+git push -u origin main
+```
+
+Then open **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/(root)`, and save. For updates, run `git add .`, `git commit -m "Describe the update"`, and `git push`.
+
+## Source files
+
+| File | Purpose |
 | --- | --- |
-| **Sensor Check** | A live checklist: battery charge, signal, temperature, humidity, accelerometer, gyroscope, magnetometer, heading, altimeter, GPS and reaction wheel. Each one turns green when it is sending good data, and shows every reading. Raw data and the latest serial lines are shown next to it. |
-| **Altimeter** | Step by step: set ground level, lift it up, bring it back down. |
-| **IMU Calibration** | Like calibrating a drone: all six faces, hold still, move up and down, slide, spin clockwise and counter-clockwise around every axis, then a magnetometer figure-8. Every step shows a picture and waits for you to press OK. |
-| **Sound & LED** | Beeps the buzzer and lights the LED, and you say what you heard and saw. |
-| **Reaction Wheel** | A safety checklist you must tick, then the wheel spins gently and stops. |
-| **Report** | All results in one place. Save as JSON, Excel or CSV. |
-| **Full guided check** | Runs everything above in one go. |
+| `index.html` | Entry and mission details form |
+| `testing-lab.html` | Sensor checklist, calibration, wheel checks, and reports |
+| `telemetry.html` | Live stream, practice simulator, charts, map, alerts, and exports |
+| `assets/garuda.css` | Shared theme and controls |
+| `assets/garuda.js` | Mission details and export helpers |
+| `assets/logo-dark.webp`, `assets/logo-light.webp` | Theme-specific logo images |
+| `.nojekyll` | Prevents GitHub Pages from applying Jekyll processing |
 
-### What your CubeSat firmware needs
+## Design asset maintenance
 
-Telemetry: one JSON (or CSV) line per packet, with these keys: `temp, hum, ax, ay, az, gx, gy, gz, mx, my, mz, hdg, alt, lat, lon, batt, wheel, rssi, snr, gps_fix`.
+The repository currently contains WebP logos and no layered GIMP source. To maintain an editable source, open the original logo artwork in GIMP, preserve text, shapes, and backgrounds on separate named layers, and save the master as `assets/garuda-logo.xcf`. Export the light and dark variants to the existing `logo-light.webp` and `logo-dark.webp` paths (or update the relative HTML paths if formats change). Keep the editable XCF and exported assets together in the repository.
 
-Commands the lab sends over the USB cable (one line each), and the reply it expects:
+## Windows application packaging
 
-| Command | Reply |
-| --- | --- |
-| `CMD BUZZER_ON` / `CMD BUZZER_OFF` | `{"ack":"BUZZER_ON","ok":true}` |
-| `CMD LED_ON` / `CMD LED_OFF` | `{"ack":"LED_ON","ok":true}` |
-| `CMD WHEEL_START 30` / `CMD WHEEL_STOP` | `{"ack":"WHEEL_START","ok":true}` |
+This checkout is a static website; it has no Electron main process, preload bridge, dependency manifest, or desktop application entry point. An Electron EXE cannot be built from the current files by adding an `electron-builder` command alone. To produce a Windows application, first create and review an Electron shell that loads these pages and implements serial access in its main process/preload, then add Electron and electron-builder dependencies and a Windows target. Once that desktop entry point exists, the conventional scripts are `electron .` for development and `electron-builder --win nsis` for a Windows installer. Keep build output in `dist/`; do not commit generated installers.
 
-If a command gets no reply, the lab tells you and carries on. Lines starting with `#` are shown as notes.
+## Verification checklist
 
-## Files
+- Confirm the welcome page opens and both destinations work under the repository subpath URL.
+- Confirm logos and shared CSS load on the Pages URL (including capitalization).
+- In Chrome or Edge, close Arduino Serial Monitor, connect the board, verify packets update, then unplug it and confirm the page returns to practice/waiting state without reloading.
+- Run a lab check and export CSV/JSON; confirm the readings and mission metadata are present.
+- Open the XCF in GIMP and confirm its layers remain editable; re-export both logo variants.
+- For a future Electron build, run the packaged installer on a clean Windows account and verify USB connect, disconnect, and file exports.
 
-| File | What it does |
-| --- | --- |
-| `index.html` | The welcome window. |
-| `testing-lab.html` | CubeSat Testing Lab. |
-| `telemetry.html` | CubeSat Telemetry (live packets, graphs, 3D view, map, export). |
-| `assets/garuda.js` | Saves your details and adds them to every export. |
-| `assets/garuda.css` | Shared day and night look. |
-| `assets/logo-*.webp` | Logos. Swap these files to change the logo. |
+## Privacy and limits
 
-## Put it on GitHub Pages
-
-1. Create a new repository on GitHub (for example `garuda`).
-2. Upload everything in this folder.
-3. Go to **Settings → Pages**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then save.
-4. Open the link GitHub gives you. The USB connection (Web Serial) needs **Chrome or Edge** on a computer, and works on `https://` links like GitHub Pages.
-
-## Notes
-
-- The pages load Tailwind CSS, Chart.js, SheetJS (Excel) and the Saira font from the internet.
-- Names and the day/night choice are stored in your browser only. Nothing is sent anywhere.
-- Angles in the spin checks are estimated by adding up the gyroscope readings, so they are rough but good for a guided check.
+Mission details are stored in browser local storage and included in downloads. The pages do not send this information to a project server. Chart, spreadsheet, PDF export, and font libraries are loaded from external CDNs. Calibration results are guided checks, not certified instrument calibration.

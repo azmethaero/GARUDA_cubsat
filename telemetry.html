@@ -18,6 +18,7 @@
   <title>G.A.R.U.D.A. · Mission Control</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script>
     tailwind.config = {
       corePlugins: { preflight: false },
@@ -224,7 +225,7 @@ header .org b,header .org{letter-spacing:0 !important;word-spacing:0}
 :root:not([data-theme="dark"]) .logo .logo-l{display:block}
 .logo{width:72px!important;height:72px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible}
 .logo img{border-radius:0!important;object-fit:contain}
-:root:not([data-theme="dark"]) :root:not([data-theme="dark"]) :root:not([data-theme="dark"]) :root:not([data-theme="dark"]) #firmwareModal h2,:root:not([data-theme="dark"]) #firmwareModal h3,:root:not([data-theme="dark"]) #firmwareModal .text-white{color:#0f172a}
+:root:not([data-theme="dark"]) #firmwareModal h2,:root:not([data-theme="dark"]) #firmwareModal h3,:root:not([data-theme="dark"]) #firmwareModal .text-white{color:#0f172a}
 :root:not([data-theme="dark"]) #firmwareModal .bg-slate-950 .text-white,:root:not([data-theme="dark"]) #firmwareModal pre{color:#e2e8f0}
 .logo{width:auto!important;height:84px!important;border-radius:0!important;overflow:visible}
 .logo img{height:100%!important;width:auto!important;object-fit:contain;border-radius:0!important}
@@ -233,13 +234,13 @@ header .org b,header .org{letter-spacing:0 !important;word-spacing:0}
 header .org{display:block!important}
 /* Smooth day/night switch */
 body,header,.card,.glass-card,button,select,input,pre{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
-/* Night mode: deep slate with glowing cyan accents (tactical Cyber GSU look) */
+/* Dark theme uses matte surfaces and restrained red accents. */
 :root[data-theme="dark"]{--bg:#05080d;--card:#0c121a;--soft:#141c26;--line:#1c2733;--line2:#18212b;--edge:#0e7490}
 :root[data-theme="dark"] body{background:radial-gradient(1100px 420px at 50% -8%,rgba(34,211,238,.09),transparent 65%),#05080d}
-:root[data-theme="dark"] header{border-bottom:1px solid rgba(34,211,238,.35);box-shadow:0 1px 26px rgba(34,211,238,.13)}
-:root[data-theme="dark"] .card,:root[data-theme="dark"] .glass-card{border-color:rgba(34,211,238,.28)!important;box-shadow:0 0 22px rgba(34,211,238,.07)}
-:root[data-theme="dark"] header button:hover{box-shadow:0 0 14px rgba(34,211,238,.4)}
-:root[data-theme="dark"] .acro b{color:#22d3ee;text-shadow:0 0 10px rgba(34,211,238,.6)}
+:root[data-theme="dark"] header{border-bottom:1px solid #3f3f46;box-shadow:none}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .glass-card{border-color:#3f3f46!important;box-shadow:none}
+:root[data-theme="dark"] header button:hover{box-shadow:none}
+:root[data-theme="dark"] .acro b{color:#c4a09c;text-shadow:none}
 /* Day mode: crisp and bright for sunny field tests */
 :root:not([data-theme="dark"]) .acro b{color:#a31f1f}
 .acro{font-size:15px;font-weight:600;letter-spacing:.01em}.acro b{font-size:17px}
@@ -252,103 +253,159 @@ body,header,.card,.glass-card,button,select,input,pre{transition:background-colo
 /* The lab is its own page: stack its cards normally instead of the dashboard's 12-column main grid. */
 #testPage{display:block!important;max-width:1200px}
 #testPage>section{grid-column:auto!important;min-width:0}
-
-/* ---- Tidy header: one look for every button, easy to read on phones ---- */
-header.gh{--g-tx:#0f172a;--g-mut:#4b5563;--g-line:#d7dee8;--g-soft:#f1f5f9;--g-acc:#a31f1f;--g-acc2:#0e7490;--g-on2:#fff;--g-pop:#fff;padding:12px 20px 8px}
-:root[data-theme="dark"] header.gh{--g-tx:#e5e7eb;--g-mut:#9aa6b8;--g-line:#1f2a37;--g-soft:#111a24;--g-acc:#f43f5e;--g-acc2:#22d3ee;--g-on2:#04212b;--g-pop:#0c121a}
-.gh-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-.gh-brand{display:flex;align-items:center;gap:14px;min-width:0}
-header.gh .logo{width:auto!important;height:78px!important;flex:none;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:none!important}
-header.gh .logo img{height:100%!important;width:auto!important;mix-blend-mode:normal!important;filter:none!important;border-radius:0!important}
-header.gh .ttl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-:root header.gh .org b{font-size:23px;letter-spacing:.12em;font-weight:800;color:var(--g-tx)!important}
-.gh-page{font-size:20px;font-weight:600;padding-left:10px;border-left:1px solid var(--g-line);color:var(--g-tx)}
-header.gh .sub{margin-top:3px;color:var(--g-mut)}
-.gh-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-header.gh .pill{padding:7px 12px}
-.gh-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 8px;font-size:14px;color:var(--g-mut)}
-.gh-info b{color:var(--g-tx);font-size:17px}
-.gh-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--g-line);border-radius:14px;background:var(--g-soft)}
-.gh-hint{margin:8px 2px 8px;font-size:14px;color:var(--g-mut)}
-.gh-tabs{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:thin;padding:2px 0 6px}
-.gh-tabs button{flex:none;white-space:nowrap}
-.gh-save{position:relative}
-.gh-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:250px;padding:6px;background:var(--g-pop);border:1px solid var(--g-line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
-.gh-menu[hidden]{display:none}
-:root header.gh .gh-menu button{display:block;width:100%;text-align:left;border:0!important;background:transparent!important;border-radius:8px;min-height:38px;padding:0 12px}
-:root header.gh .gh-menu button:hover{background:var(--g-soft)!important}
-:root header.gh button,:root header.gh a.gh-btn,:root header.gh select{min-height:40px;font:600 14px/1.1 Saira,system-ui,sans-serif;border-radius:10px;padding:0 14px;border:1px solid var(--g-line)!important;background:var(--g-soft)!important;color:var(--g-tx)!important;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-:root header.gh select{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:500}
-:root header.gh .b-red{background:var(--g-acc)!important;border-color:var(--g-acc)!important;color:#fff!important}
-:root header.gh .gh-tabs button.b-crim{background:var(--g-acc2)!important;border-color:var(--g-acc2)!important;color:var(--g-on2)!important}
-:root header.gh .b-ind{color:var(--g-acc2)!important}
-header.gh .seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;border:1px solid var(--g-line);background:var(--g-pop)}
-:root header.gh .seg button{min-height:34px;background:transparent!important;border-color:transparent!important}
-:root header.gh .seg button.act{background:var(--g-acc)!important;border-color:var(--g-acc)!important;color:#fff!important}
-:root header.gh #editMissionBtn{min-height:32px;padding:0 10px;font-size:13px}
-header.gh button:focus-visible,header.gh a:focus-visible,header.gh select:focus-visible{outline:2px solid var(--g-acc2);outline-offset:2px}
-@media (max-width:700px){
-  header.gh{padding:10px 12px 6px}
-  header.gh .logo{height:58px!important}
-  :root header.gh .org b{font-size:18px}.gh-page{font-size:16px}
-  header.gh .sub .acro{font-size:12.5px;line-height:1.35}
-  header.gh .ttl{gap:8px}.gh-page{border-left:0;padding-left:0;font-size:15px}
-  .gh-brand{gap:10px;align-items:center}
-  .gh-actions{width:100%;gap:6px}.gh-actions .pill{flex:1 0 100%;justify-content:center}.gh-save{flex:1 1 0}.gh-actions>*{flex:1 1 0}
-  :root header.gh .gh-actions button,:root header.gh .gh-actions a.gh-btn{padding:0 6px;font-size:13px;width:100%}
-  .gh-bar .seg{width:100%}.gh-bar .seg button{flex:1}
-  .gh-bar select,.gh-bar #conn,.gh-bar #pausebtn,.gh-bar #skb{flex:1 1 42%}
-  .gh-menu{right:auto;left:0;min-width:240px}
-}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
+.packet-origin-injected{display:inline-block;margin-right:6px;padding:1px 5px;border:1px solid #a16207;border-radius:4px;background:#422006;color:#fde68a;font-size:10px;font-weight:750;letter-spacing:.04em}
+.packet-data-injected{color:#fbbf24!important}
+.startup-dialog{width:min(92vw,540px);padding:0;border:1px solid #7f1d1d;border-radius:14px;background:var(--card);color:var(--tx);box-shadow:0 24px 70px rgba(0,0,0,.48)}
+.startup-dialog::backdrop{background:rgba(8,10,14,.76);backdrop-filter:blur(3px)}
+.startup-dialog-inner{padding:26px}
+.startup-kicker{margin:0 0 6px;color:#7f1d1d;font-size:12px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+:root[data-theme="dark"] .startup-kicker{color:#d2a09a}
+.startup-dialog h2{margin:0 0 10px;font-size:23px;letter-spacing:-.02em}
+.startup-dialog-inner>p:not(.startup-kicker){margin:0 0 22px;max-width:58ch;line-height:1.6;color:var(--mut)}
+.startup-dialog form{display:flex;justify-content:flex-end}
+.startup-confirm{padding:10px 18px;border:1px solid #7f1d1d;border-radius:7px;background:#7f1d1d;color:#fff;font:inherit;font-weight:650;cursor:pointer}
+.startup-confirm:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+:root{--bg:#fafafa;--card:#fff;--soft:#f4f4f5;--line:#e4e4e7;--tx:#18181b;--mut:#52525b;--edge:#7f1d1d}
+:root[data-theme="dark"]{--bg:#18181b;--card:#202024;--soft:#27272a;--line:#3f3f46;--line2:#303036;--tx:#f4f4f5;--mut:#a1a1aa;--edge:#7f1d1d}
+body,header,.card,button,select,input{transition:background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.card{border-radius:8px;box-shadow:none}
+/* Light mode text: convert night-mode pale utilities to readable ink and deeper accents. */
+:root:not([data-theme="dark"]) [class~="text-white"],
+:root:not([data-theme="dark"]) [class~="text-slate-100"],
+:root:not([data-theme="dark"]) [class~="text-slate-200"],
+:root:not([data-theme="dark"]) [class~="text-slate-300"] { color:#18181b !important; }
+:root:not([data-theme="dark"]) [class~="text-slate-400"],
+:root:not([data-theme="dark"]) [class~="text-slate-500"] { color:#52525b !important; }
+:root:not([data-theme="dark"]) :is([class~="text-cyan-200"],[class~="text-cyan-300"],[class~="text-cyan-400"],[class~="text-teal-300"],[class~="text-teal-400"]) { color:#0e7490 !important; }
+:root:not([data-theme="dark"]) :is([class~="text-emerald-200"],[class~="text-emerald-300"],[class~="text-emerald-400"],[class~="text-green-300"],[class~="text-green-400"]) { color:#047857 !important; }
+:root:not([data-theme="dark"]) :is([class~="text-amber-200"],[class~="text-amber-300"],[class~="text-amber-400"],[class~="text-yellow-300"],[class~="text-yellow-400"]) { color:#92400e !important; }
+:root:not([data-theme="dark"]) :is([class~="text-rose-200"],[class~="text-rose-300"],[class~="text-rose-400"],[class~="text-red-300"],[class~="text-red-400"]) { color:#be123c !important; }
+:root:not([data-theme="dark"]) :is([class~="text-purple-200"],[class~="text-purple-300"],[class~="text-purple-400"],[class~="text-violet-300"],[class~="text-violet-400"]) { color:#6d28d9 !important; }
+:root:not([data-theme="dark"]) :is([class~="text-blue-200"],[class~="text-blue-300"],[class~="text-blue-400"],[class~="text-indigo-300"],[class~="text-indigo-400"]) { color:#1d4ed8 !important; }
+:root:not([data-theme="dark"]) :is(button[class*="bg-cyan-"],button[class*="bg-rose-"],button[class*="bg-red-"],button[class*="bg-emerald-"],button[class*="bg-teal-"],button[class*="bg-indigo-"],button[class*="bg-blue-"]) { color:#fff !important; }
+:root:not([data-theme="dark"]) #firmwareModal pre { color:#e2e8f0 !important; }
+/* Compact day/night switch anchored in the header corner. */
+header{position:relative}
+header .hd1{padding-right:58px}
+.theme-switch{position:absolute;z-index:2;top:17px;right:22px;width:48px;height:28px;padding:2px;border:1px solid #a1a1aa;border-radius:999px;background:#d4d4d8;color:#27272a;display:inline-flex;align-items:center;justify-content:flex-start;cursor:pointer}
+.theme-switch-thumb{width:22px;height:22px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;box-shadow:0 1px 3px #0003;transition:transform .2s ease}
+:root[data-theme="dark"] .theme-switch{background:#0e7490;border-color:#22d3ee;color:#0f172a}
+:root[data-theme="dark"] .theme-switch-thumb{transform:translateX(19px)}
+.theme-switch:focus-visible{outline:3px solid #0891b2;outline-offset:3px}
+@media(max-width:600px){.theme-switch{top:12px;right:12px}.hd1{align-items:flex-start!important}.hdt{min-width:0}.ttl{padding-right:42px}}
+/* Light Cyber GSU highlights use matching pastel fills with darker readable labels. */
+:root:not([data-theme="dark"]) #cyberMain{--edge:#cbd5e1}
+:root:not([data-theme="dark"]) #cyberMain .glass-card{border-color:#d7dee8!important;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+:root:not([data-theme="dark"]) #cyberMain [class*="bg-emerald-950"]{background:#dcfce7!important;border-color:#86efac!important;color:#166534!important}
+:root:not([data-theme="dark"]) #cyberMain [class*="bg-cyan-950"]{background:#cffafe!important;border-color:#67e8f9!important;color:#155e75!important}
+:root:not([data-theme="dark"]) #cyberMain [class*="bg-purple-950"]{background:#f3e8ff!important;border-color:#d8b4fe!important;color:#6b21a8!important}
+:root:not([data-theme="dark"]) #cyberMain [class*="bg-amber-950"]{background:#fef3c7!important;border-color:#fcd34d!important;color:#92400e!important}
+:root:not([data-theme="dark"]) #cyberMain [class*="bg-rose-950"],:root:not([data-theme="dark"]) #cyberMain [class*="bg-red-950"]{background:#fee2e2!important;border-color:#fca5a5!important;color:#991b1b!important}
+/* Mission-control controls: tactile surfaces, crisp hierarchy, and clear focus. */
+header .ctl>button:not(.seg button),header .ctl>a{position:relative;border-radius:10px;font-weight:650;letter-spacing:.01em;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;box-shadow:inset 0 1px rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.18)}
+header .ctl>button:not(.seg button):hover,header .ctl>a:hover{transform:translateY(-2px);box-shadow:inset 0 1px rgba(255,255,255,.18),0 7px 16px rgba(0,0,0,.24)}
+header .ctl>button:not(.seg button):active,header .ctl>a:active{transform:translateY(0);box-shadow:inset 0 2px 5px rgba(0,0,0,.2)}
+header .ctl>button:not(.seg button):focus-visible,header .ctl>a:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}
+header .ctl .b-gry,header .ctl>a.b-gry{background:linear-gradient(145deg,#1b2940,#101827);border:1px solid #33445f;color:#edf4ff}
+header .ctl .b-red{background:linear-gradient(135deg,#dc3434,#a31f1f);border:1px solid #f06a63;color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.2),0 4px 12px rgba(163,31,31,.25)}
+header .ctl .b-crim{background:linear-gradient(135deg,#c2184b,#83143a);border:1px solid #ed5b83;color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.18),0 4px 12px rgba(131,20,58,.25)}
+header .ctl .b-ind{background:linear-gradient(135deg,#302b75,#1e1b4b);border:1px solid #7269da;color:#dcd9ff}
+header .seg{padding:4px;border-radius:12px;background:#0c1422;border:1px solid #33445f;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+header .seg button{border-radius:9px;font-weight:650;transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+header .seg button.act{background:linear-gradient(135deg,#e13b3b,#a31f1f);box-shadow:0 3px 10px rgba(163,31,31,.28),inset 0 1px rgba(255,255,255,.18)}
+:root:not([data-theme="dark"]) header .ctl .b-gry,:root:not([data-theme="dark"]) header .ctl>a.b-gry{background:linear-gradient(145deg,#fff,#eef2f7);border-color:#cbd5e1;color:#1e293b;box-shadow:inset 0 1px #fff,0 3px 8px rgba(15,23,42,.08)}
+:root:not([data-theme="dark"]) header .seg{background:#e9eef5;border-color:#cbd5e1;box-shadow:inset 0 1px #fff}
+:root:not([data-theme="dark"]) header .seg button{color:#334155}
+:root:not([data-theme="dark"]) header .seg button.act{color:#fff}
+:root:not([data-theme="dark"]) header .ctl .b-ind{background:linear-gradient(135deg,#eef2ff,#e0e7ff);border-color:#a5b4fc;color:#3730a3}
+/* Firefox-inspired page tabs; the active tab connects visually to the page. */
+header .page-tabs{display:flex;align-items:flex-end;gap:4px;margin-top:12px;padding:8px 8px 0;border-bottom:1px solid #334155;border-radius:12px 12px 0 0;background:linear-gradient(180deg,rgba(148,163,184,.12),rgba(148,163,184,.03))}
+header .page-tabs>button{position:relative;top:1px;margin:0;padding:9px 14px 10px;border-radius:9px 9px 0 0!important;border-bottom:1px solid #334155!important;box-shadow:none!important;transform:none!important;background:transparent;color:#cbd5e1;border-color:transparent!important}
+header .page-tabs>button:hover{background:rgba(148,163,184,.13);color:#fff}
+header .page-tabs>button.b-crim{z-index:1;background:var(--bg)!important;color:var(--tx)!important;border:1px solid #334155!important;border-bottom-color:var(--bg)!important;box-shadow:0 -3px 12px rgba(34,211,238,.08)!important}
+:root:not([data-theme="dark"]) header .page-tabs{border-bottom-color:#cbd5e1;background:linear-gradient(180deg,#f1f5f9,#e8eef5)}
+:root:not([data-theme="dark"]) header .page-tabs>button{color:#475569;border-color:transparent!important}
+:root:not([data-theme="dark"]) header .page-tabs>button:hover{background:#e2e8f0;color:#0f172a}
+:root:not([data-theme="dark"]) header .page-tabs>button.b-crim{background:#fff!important;color:#0f172a!important;border-color:#cbd5e1!important;border-bottom-color:#fff!important;box-shadow:0 -3px 10px rgba(8,145,178,.1)!important}
+.logo-back{display:block;flex:none;cursor:pointer;text-decoration:none;transition:transform .18s ease,filter .18s ease}
+.logo-back:hover{transform:translateY(-1px) scale(1.025);filter:drop-shadow(0 4px 8px rgba(34,211,238,.25))}
+header .hd1{padding-right:190px}
+.source-toggle{position:absolute;z-index:5;top:53px;right:18px;width:max-content;padding:3px!important;gap:2px!important;border-radius:999px!important}
+.source-toggle button{padding:5px 10px!important;font-size:11px!important;line-height:1.2;white-space:nowrap}
+:root:not([data-theme="dark"]) header .source-toggle{background:#e9eef5;border-color:#cbd5e1}
+@media(max-width:600px){header .hd1{padding-right:0}.source-toggle{top:50px;right:12px}.source-toggle button{padding:4px 8px!important;font-size:10px!important}header .page-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}header .page-tabs>button{flex:none;font-size:10px;padding:8px 10px 9px}}
+.mission-settings-btn{width:38px;height:34px;padding:7px!important;display:inline-flex;align-items:center;justify-content:center;border-radius:9px!important}.mission-settings-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}.mission-settings-btn:hover svg{transform:rotate(30deg)}
+.setup-box select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2c2c33;background:#08080a;color:#fff;font:inherit;font-size:14px}.setup-box select:focus{outline:2px solid #0891b2;outline-offset:1px}:root:not([data-theme="dark"]) .setup-box select{background:#f5f5f7;border-color:#cfcfd6;color:#111}
+/* Carry the tab strip directly into its dashboard panel. */
+#mortisWorkspace>header{padding-bottom:0!important;border-bottom:0!important}
+#mortisWorkspace>header .page-tabs{margin-bottom:-1px;border-bottom:1px solid #334155;border-radius:12px 12px 0 0}
+#mortisWorkspace>main#tel,#mortisWorkspace>main#ops,#mortisWorkspace>main#mortisPage2,#mortisWorkspace>main#cyberMain{margin-top:0!important;border-top:0!important;padding-top:12px!important}
+:root:not([data-theme="dark"]) #mortisWorkspace>header .page-tabs{border-bottom-color:#cbd5e1}
+:root:not([data-theme="dark"]) #mortisWorkspace>header .page-tabs>button.b-crim{border-bottom-color:#fafafa!important}
+:root[data-theme="dark"] #mortisWorkspace>header .page-tabs>button.b-crim{border-bottom-color:#05080d!important}
+header .page-tabs>button.firmware-tab{color:#99f6e4;border-left:1px solid rgba(45,212,191,.28)!important;margin-left:4px;padding-left:16px;padding-right:16px}header .page-tabs>button.firmware-tab:hover{background:rgba(20,184,166,.16);color:#ccfbf1}:root:not([data-theme="dark"]) header .page-tabs>button.firmware-tab{color:#0f766e;border-left-color:#99f6e4!important}:root:not([data-theme="dark"]) header .page-tabs>button.firmware-tab:hover{background:#ccfbf1;color:#115e59}
+/* Standalone firmware action sits below the mode slider with its own breathing room. */
+.firmware-action{position:absolute;z-index:4;top:103px;right:18px;margin-top:10px;padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,#302b75,#1e1b4b);border:1px solid #7269da;color:#dcd9ff;font-weight:650;letter-spacing:.01em;box-shadow:inset 0 1px rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.2);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.firmware-action:hover{transform:translateY(-2px);background:linear-gradient(135deg,#4338a8,#28216b);box-shadow:0 7px 18px rgba(79,70,229,.28)}
+.pause-control{display:inline-flex;align-items:center;gap:8px}
+.pause-control svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+:root:not([data-theme="dark"]) .firmware-action{background:linear-gradient(135deg,#eef2ff,#e0e7ff);border-color:#a5b4fc;color:#3730a3}
+:root:not([data-theme="dark"]) .firmware-action:hover{background:linear-gradient(135deg,#e0e7ff,#c7d2fe)}
+@media(max-width:600px){.firmware-action{top:101px;right:12px;padding:7px 10px;font-size:11px}}
+/* Connection colors carry from the status dot to the CubeSat name. */
+.sat-name-status{padding:3px 9px 3px 12px!important;border-left-width:3px!important;border-radius:6px;transition:color .2s ease,background-color .2s ease,border-color .2s ease}
+.sat-name-status.status-connected{color:#bbf7d0!important;background:#14532d;border-left-color:#22c55e!important}
+.sat-name-status.status-waiting{color:#fef08a!important;background:#713f12;border-left-color:#facc15!important;animation:cubesat-status-pulse 1.5s ease-in-out infinite}
+.sat-name-status.status-disconnected{color:#fecaca!important;background:#7f1d1d;border-left-color:#ef4444!important}
+.connection-pill.status-connected{color:#bbf7d0;background:#14532d;border-color:#22c55e}
+.connection-pill.status-waiting{color:#fef08a;background:#713f12;border-color:#facc15}
+.connection-pill.status-disconnected{color:#fecaca;background:#7f1d1d;border-color:#ef4444}
+.connection-pill #dot.status-pulse{animation:cubesat-dot-pulse 1s ease-in-out infinite}
+@keyframes cubesat-status-pulse{0%,100%{box-shadow:0 0 0 rgba(250,204,21,0);filter:saturate(1)}50%{box-shadow:0 0 12px rgba(250,204,21,.3);filter:saturate(1.35)}}
+@keyframes cubesat-dot-pulse{0%,100%{opacity:.55;transform:scale(.88)}50%{opacity:1;transform:scale(1.18)}}
+:root:not([data-theme="dark"]) .sat-name-status.status-connected{color:#166534!important;background:#dcfce7;border-left-color:#16a34a!important}
+:root:not([data-theme="dark"]) .sat-name-status.status-waiting{color:#854d0e!important;background:#fef3c7;border-left-color:#eab308!important}
+:root:not([data-theme="dark"]) .sat-name-status.status-disconnected{color:#991b1b!important;background:#fee2e2;border-left-color:#dc2626!important}
+:root:not([data-theme="dark"]) .connection-pill.status-connected{color:#166534;background:#dcfce7;border-color:#86efac}
+:root:not([data-theme="dark"]) .connection-pill.status-waiting{color:#854d0e;background:#fef3c7;border-color:#fcd34d}
+:root:not([data-theme="dark"]) .connection-pill.status-disconnected{color:#991b1b;background:#fee2e2;border-color:#fca5a5}
+@media(prefers-reduced-motion:reduce){.sat-name-status.status-waiting,.connection-pill #dot.status-pulse{animation:none!important}}
+.firmware-action{background:linear-gradient(135deg,#0f766e,#115e59);border-color:#2dd4bf;color:#ecfeff}
+.firmware-action:hover{background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 7px 18px rgba(20,184,166,.28)}
+:root:not([data-theme="dark"]) .firmware-action{background:linear-gradient(135deg,#ccfbf1,#99f6e4);border-color:#2dd4bf;color:#115e59}
+:root:not([data-theme="dark"]) .firmware-action:hover{background:linear-gradient(135deg,#99f6e4,#5eead4)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="assets/garuda.js"></script>
-<script>GARUDA.gate('telemetry');</script>
 </head>
 <body>
   <div id="mortisWorkspace">
-    <header class="gh">
-  <div class="gh-top">
-    <div class="gh-brand">
-      <div class="logo"><!-- 🦅 Swap in your own logo: replace assets/logo-dark.webp (shown in Night mode) and assets/logo-light.webp (shown in Day mode), or change these two src paths. -->
-        <img class="logo-d" alt="G.A.R.U.D.A. logo" src="assets/logo-dark.webp"><img class="logo-l" alt="G.A.R.U.D.A. logo" src="assets/logo-light.webp"></div>
-      <div class="gh-title">
-        <div class="ttl"><span class="org"><b>G.A.R.U.D.A.</b></span><span class="gh-page">CubeSat Telemetry</span></div>
-        <div class="sub"><span class="acro"><b>G</b>round-link <b>A</b>utomated <b>R</b>eceiver &amp; <b>U</b>nified <b>D</b>ata <b>A</b>nalyzer</span></div>
-      </div>
+    <header>
+  <div class="hd1">
+    <a href="index.html" class="logo logo-back" aria-label="Back to Welcome page" title="Back to Welcome page"><!-- 🦅 Swap in your own logo here! Paste an image URL (or a base64 data: string) into each src below.
+         logo-d = the INVERTED black & white bird, shown in Night mode.
+         logo-l = the STANDARD black & white bird, shown in Day mode. -->
+      <img class="logo-d" alt="G.A.R.U.D.A. logo (night mode)" src="assets/logo-dark.webp"><img class="logo-l" alt="G.A.R.U.D.A. logo (day mode)" src="assets/logo-light.webp"></a>
+    <div class="hdt">
+      <div class="ttl"><span class="org"><b>G.A.R.U.D.A.</b></span><h1 id="satNameLbl" class="sat-name-status status-disconnected">Mission Control</h1><button type="button" id="editMissionBtn" class="b-gry mission-settings-btn" title="Mission settings: names and serial speed" aria-label="Mission settings: edit CubeSat name, author, and serial speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 13.5 1.1.85-1.1 1.9-1.3-.45a7.8 7.8 0 0 1-1.35.78l-.2 1.4h-2.2l-.25-1.35a7.8 7.8 0 0 1-1.5-.02l-.75 1.15-1.9-1.1.45-1.3a7.8 7.8 0 0 1-.78-1.35l-1.4-.2v-2.2l1.35-.25a7.8 7.8 0 0 1 .02-1.5l-1.15-.75 1.1-1.9 1.3.45a7.8 7.8 0 0 1 1.35-.78l.2-1.4h2.2l.25 1.35a7.8 7.8 0 0 1 1.5.02l.75-1.15 1.9 1.1-.45 1.3a7.8 7.8 0 0 1 .78 1.35l1.4.2v2.2l-1.35.25a7.8 7.8 0 0 1 .02 1.5Z"/></svg></button><span class="tag">CYBER GSU VIEW</span><span class="pill connection-pill status-disconnected" id="connectionStatusPill"><i id="dot"></i><span id="pillTxt">No microcontroller connected</span></span></div>
+      <div class="sub"><span class="acro"><b>G</b>round-link <b>A</b>utomated <b>R</b>eceiver &amp; <b>U</b>nified <b>D</b>ata <b>A</b>nalyzer</span><br>Your CubeSat’s voice, from LoRa to USB to this screen (1641 bps · 118 B)</div>
     </div>
-    <div class="gh-actions">
-      <span class="pill"><i id="dot"></i><span id="pillTxt">Practice mode · simulated LoRa</span></span>
-      <div class="gh-save"><button type="button" id="saveBtn" class="b-gry" aria-haspopup="true" aria-expanded="false">💾 Save data ▾</button>
-        <div class="gh-menu" id="saveMenu" hidden role="menu">
-          <button type="button" role="menuitem" data-save="downloadXlsxBtn">Excel spreadsheet (.xlsx)</button>
-          <button type="button" role="menuitem" data-save="downloadCsvBtn">CSV file (.csv)</button>
-          <button type="button" role="menuitem" data-save="downloadJsonBtn">JSON file (.json)</button>
-          <button type="button" role="menuitem" data-save="downloadRawLogBtn">Raw serial log (.log)</button>
-        </div></div>
-      <a href="index.html" class="b-gry gh-btn">← Welcome</a>
-      <button type="button" id="theme" class="b-gry">🌙 Night mode</button>
-    </div>
+    <button type="button" id="theme" class="theme-switch" role="switch" aria-label="Switch to night mode" aria-checked="false" title="Switch to night mode"><span class="theme-switch-thumb" aria-hidden="true">☀</span></button>
+    <div class="seg source-toggle" role="group" aria-label="Data source"><button id="m-sim" class="act" aria-pressed="true">Practice</button><button id="m-ser" aria-pressed="false">Live USB</button></div>
+    <button id="skb" class="b-ind firmware-action">&lt;/&gt; ESP32 Sketch &amp; Packet Format</button>
   </div>
-  <div class="gh-info"><span>CubeSat <b id="satNameLbl">Mission Control</b></span><span id="authorChip"></span><button type="button" id="editMissionBtn" class="b-gry" title="Edit your details" aria-label="Edit your details">✎ Edit details</button></div>
-  <div class="gh-bar" role="group" aria-label="Choose where the data comes from">
-    <div class="seg" role="group" aria-label="Data source"><button id="m-sim" class="act" aria-pressed="true" title="Simulated packets, no hardware needed">Practice mode</button><button id="m-ser" aria-pressed="false" title="Real data from your ESP32 over USB">Live ESP32</button></div>
-    <select id="baud" aria-label="Baud rate"><option value="9600">9600 baud</option><option value="57600">57600 baud</option><option value="115200" selected>115200 baud</option><option value="230400">230400 baud</option></select>
-    <button id="conn" class="b-red">▣ Connect my ESP32</button>
-    <button id="pausebtn" class="b-gry">Pause the stream</button>
-    <button id="skb" class="b-ind">&lt;/&gt; ESP32 code &amp; format</button>
-    <span id="note" class="note" role="status"></span>
+  <div class="ctl">
+    
+    <button id="conn" class="b-red" aria-label="Connect">Connect</button>
+    <button id="pausebtn" class="b-gry pause-control" aria-label="Pause stream" aria-pressed="false"><svg id="headerPauseIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span id="headerPauseLabel">Pause</span></button>
+
+    <div hidden id="legacyHdrBtns"><button id="mortisUsbBtn" class="b-gry">USB SERIAL (ESP32)</button>
+    <button id="sup" class="b-gry">SUPPORT</button>
+    <button id="dl" class="dl">DOWNLOAD DATA</button></div>
   </div>
-  <p class="gh-hint" id="ghHint" role="status">You\u2019re in practice mode with simulated packets. To use real data, choose \u201cLive ESP32\u201d.</p>
-  <nav class="gh-tabs" aria-label="Pages">
-    <button type="button" class="b-crim" id="tabMortisPage1">📡 Live Telemetry</button>
-    <button type="button" class="b-gry" id="tabMortisPage2">🛞 Serial &amp; Wheels</button>
-    <button type="button" class="b-gry" id="tabMortisBoth">🧩 Both together</button>
-    <button type="button" class="b-gry" id="tabCyberPage">🛰️ 3D, Map &amp; Charts</button>
-    <button type="button" class="b-gry" id="tab-ops">🔔 Alerts &amp; Log<span class="bdg" id="bdg" hidden>0</span></button>
-  </nav>
-  <div hidden id="legacyHdrBtns"><button type="button" class="b-crim" id="tab-tel" style="display:none">Telemetry</button><button type="button" id="gen2ViewBtn">Overview</button><button id="mortisUsbBtn">USB</button><button id="sup">SUPPORT</button><button id="dl">DOWNLOAD DATA</button></div>
+  <div class="ctl page-tabs"><button type="button" class="b-crim" id="tab-tel" hidden style="display:none">Telemetry</button><button type="button" class="b-gry" id="tab-ops">Alerts &amp; Mission Log<span class="bdg" id="bdg" hidden>0</span></button><button type="button" class="b-gry" id="tabMortisPage1">PAGE 1 · TELEMETRY</button><button type="button" class="b-gry" id="tabMortisPage2">PAGE 2 · GSU SERIAL &amp; WHEELS</button><button type="button" class="b-gry" id="tabMortisBoth">G.A.R.U.D.A. Overview</button><button type="button" class="b-gry" id="tabCyberPage">CYBER GSU VIEW</button><span id="note" class="note" role="status"></span></div>
   <pre id="sketch" class="sketch" hidden>// ESP32 reads the GSU LoRa RX and prints ONE JSON line per packet over USB serial
 // Serial.begin(115200);  (match the baud rate selected above)
 // Example line (all keys optional, units: g, deg/s, uT, m, C, V, dBm):
@@ -356,7 +413,12 @@ header.gh button:focus-visible,header.gh a:focus-visible,header.gh select:focus-
 // Arduino: Serial.printf("{\"temp\":%.2f,\"alt\":%.2f,\"batt\":%.2f,\"rssi\":%d}\n", t, alt, v, rssi);</pre>
 </header>
 <!-- Friendly heads-up for browsers without Web Serial (Safari, Firefox, most phones). Shown by the script at the bottom. -->
-<div class="warn" id="browserWarn" role="alert" hidden><span>👋 Hey there! To connect to the hardware, you’ll need a browser that supports Web Serial, like <b>Chrome</b> or <b>Edge</b>. No worries though: the practice simulator works everywhere, so feel free to explore!</span><button type="button" id="browserWarnX">Got it</button></div>
+<dialog class="startup-dialog" id="browserWarn" aria-labelledby="startupNoticeTitle" aria-describedby="startupNoticeText">
+  <div class="startup-dialog-inner"><p class="startup-kicker">Connection setup</p><h2 id="startupNoticeTitle">Before you connect</h2>
+    <p id="startupNoticeText">Choose a data source to continue.</p>
+    <form method="dialog"><button type="submit" id="browserWarnX" class="startup-confirm">Continue</button></form>
+  </div>
+</dialog>
     <main id="tel">
   <div id="mortisPage1" style="display:contents"><span id="mStreamSourceLabel" hidden>ACTIVE</span></div>
   <section class="top">
@@ -401,7 +463,7 @@ header.gh button:focus-visible,header.gh a:focus-visible,header.gh select:focus-
   <section class="card c12"><h2>Mission log</h2>
     <div class="tools"><input id="ln" maxlength="200" placeholder="Add an operator note…" aria-label="Operator note"><button class="btn" id="la">Add note</button>
       <select id="lf" aria-label="Filter log"><option value="">All entries</option><option>ALERT</option><option>CLEARED</option><option>EVENT</option><option>NOTE</option><option>SYSTEM</option></select>
-      <button class="btn" id="lc">Copy log</button><button class="btn" id="lx">Clear log</button></div>
+      <button class="btn" id="lc">Copy log</button><button class="btn" id="exportMissionLogXlsx">Export Excel</button><button class="btn" id="lx">Clear log</button></div>
     <div class="lg"><table class="tb" id="log"></table></div></section>
 </main>
     <main id="mortisPage2" class="mortis-main" hidden>
@@ -932,6 +994,16 @@ header.gh button:focus-visible,header.gh a:focus-visible,header.gh select:focus-
           <button type="button" data-chart-filter="wheelAlt" class="chart-filter-btn px-2.5 py-1 rounded text-slate-300 hover:text-white transition">Wheel &amp; Altitude</button>
           <button type="button" data-chart-filter="powerSignal" class="chart-filter-btn px-2.5 py-1 rounded text-slate-300 hover:text-white transition">Battery &amp; Signal</button>
         </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label for="chartPdfRange" class="text-slate-400">PDF range</label>
+          <select id="chartPdfRange" class="rounded border border-slate-700 bg-slate-900 px-2.5 py-2 text-slate-100" aria-label="Time range for chart PDF">
+            <option value="30">Last 30 seconds</option>
+            <option value="60">Last 1 minute</option>
+            <option value="300" selected>Last 5 minutes</option>
+            <option value="all">All buffered samples</option>
+          </select>
+          <button type="button" id="downloadChartsPdf" class="rounded border border-rose-800 bg-rose-900 px-3 py-2 font-semibold text-white hover:bg-rose-800">Download chart PDF</button>
+        </div>
       </div>
 
       <!-- Charts Grid -->
@@ -1041,104 +1113,131 @@ header.gh button:focus-visible,header.gh a:focus-visible,header.gh select:focus-
         </div>
 
         <!-- 24-Parameter Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 mono-val text-xs">
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                <section class="space-y-2" role="group" aria-labelledby="raw-group-environment">
+          <h3 id="raw-group-environment" class="border-b border-slate-800 pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Environment</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 mono-val text-xs">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Temperature</div>
             <div id="rawTemp" class="text-sm font-bold text-rose-300 mt-0.5">24.60 °C</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Humidity</div>
             <div id="rawHumidity" class="text-sm font-bold text-sky-300 mt-0.5">41.20 %</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+          </div>
+        </section>
+
+        <section class="space-y-2" role="group" aria-labelledby="raw-group-motion-and-orientation">
+          <h3 id="raw-group-motion-and-orientation" class="border-b border-slate-800 pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Motion and orientation</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 mono-val text-xs">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Acceleration X</div>
             <div id="rawAccelX" class="text-sm font-bold text-cyan-300 mt-0.5">0.14 m/s²</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Acceleration Y</div>
             <div id="rawAccelY" class="text-sm font-bold text-cyan-300 mt-0.5">-0.08 m/s²</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Acceleration Z</div>
             <div id="rawAccelZ" class="text-sm font-bold text-cyan-300 mt-0.5">9.81 m/s²</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Gyro X</div>
             <div id="rawGyroX" class="text-sm font-bold text-emerald-300 mt-0.5">0.42 °/s</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Gyro Y</div>
             <div id="rawGyroY" class="text-sm font-bold text-emerald-300 mt-0.5">-0.19 °/s</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Gyro Z</div>
             <div id="rawGyroZ" class="text-sm font-bold text-emerald-300 mt-0.5">0.31 °/s</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Mag X</div>
             <div id="rawMagX" class="text-sm font-bold text-amber-300 mt-0.5">28.4 µT</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Mag Y</div>
             <div id="rawMagY" class="text-sm font-bold text-amber-300 mt-0.5">30.1 µT</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Mag Z</div>
             <div id="rawMagZ" class="text-sm font-bold text-amber-300 mt-0.5">-21.5 µT</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Heading</div>
             <div id="rawHeading" class="text-sm font-bold text-white mt-0.5">47.2 °</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+          </div>
+        </section>
+
+        <section class="space-y-2" role="group" aria-labelledby="raw-group-position-and-gps">
+          <h3 id="raw-group-position-and-gps" class="border-b border-slate-800 pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Position and GPS</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 mono-val text-xs">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Altitude</div>
             <div id="rawAltitude" class="text-sm font-bold text-purple-300 mt-0.5">1420.0 m</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Latitude</div>
             <div id="rawLatitude" class="text-sm font-bold text-white mt-0.5">31.3260 °</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Longitude</div>
             <div id="rawLongitude" class="text-sm font-bold text-white mt-0.5">75.5762 °</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">GPS Fix</div>
             <div id="rawGpsFix" class="text-sm font-bold text-emerald-400 mt-0.5">3D FIX (9)</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
-            <div class="text-[10px] text-slate-400 uppercase">Up Time</div>
-            <div id="rawUptime" class="text-sm font-bold text-white mt-0.5">862 s</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+        </section>
+
+        <section class="space-y-2" role="group" aria-labelledby="raw-group-radio-and-packet">
+          <h3 id="raw-group-radio-and-packet" class="border-b border-slate-800 pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Radio and packet</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 mono-val text-xs">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Air Time (ToA)</div>
             <div id="rawAirTime" class="text-sm font-bold text-amber-300 mt-0.5">61.8 ms</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Data Rate</div>
             <div id="rawDataRate" class="text-sm font-bold text-cyan-300 mt-0.5">5.47 kbps</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">RSSI</div>
             <div id="rawRssi" class="text-sm font-bold text-cyan-300 mt-0.5">-74 dBm</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">SNR</div>
             <div id="rawSnr" class="text-sm font-bold text-emerald-300 mt-0.5">+9.2 dB</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Latency</div>
             <div id="rawLatency" class="text-sm font-bold text-white mt-0.5">42 ms</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Packet Size</div>
             <div id="rawPacketSize" class="text-sm font-bold text-white mt-0.5">96 Bytes</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+          </div>
+        </section>
+
+        <section class="space-y-2" role="group" aria-labelledby="raw-group-vehicle-status">
+          <h3 id="raw-group-vehicle-status" class="border-b border-slate-800 pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Vehicle status</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 mono-val text-xs">
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] text-slate-400 uppercase">Up Time</div>
+            <div id="rawUptime" class="text-sm font-bold text-white mt-0.5">862 s</div>
+          </div>
+<div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
             <div class="text-[10px] text-slate-400 uppercase">Wheel Strength</div>
             <div id="rawWheelStrength" class="text-sm font-bold text-purple-300 mt-0.5">64.2 %</div>
           </div>
-        </div>
+          </div>
+        </section>
       </div>
 
       <!-- Raw Serial Port Dump Console & Custom Packet Injector (5 cols) -->
@@ -1161,6 +1260,7 @@ header.gh button:focus-visible,header.gh a:focus-visible,header.gh select:focus-
           <!-- Terminal Stream Output -->
           <div id="serialConsoleBox" class="h-64 rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-[11px] leading-relaxed overflow-y-auto space-y-1 text-slate-300">
           </div>
+          <div class="mt-2 flex justify-end"><button id="downloadRawLogPdfBtn" type="button" class="rounded border border-rose-800 bg-rose-900 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-800">Download raw log PDF</button></div>
         </div>
 
         <!-- Test Serial Packet Injector -->
@@ -1190,52 +1290,67 @@ header.gh button:focus-visible,header.gh a:focus-visible,header.gh select:focus-
   <!-- ESP32 LoRa GSU Firmware & Packet Schema Modal -->
   <div id="firmwareModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card max-w-3xl w-full rounded-2xl border border-slate-700 p-5 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h3 class="text-base font-bold text-white">ESP32 / ESP32-Mini GSU LoRa Receiver Sketch &amp; Serial Protocol</h3>
-          <p class="text-xs text-slate-400">Flash this onto your GSU ESP32 so it forwards LoRa packets directly to this website over USB Serial</p>
+          <p class="text-[11px] uppercase tracking-[.18em] text-cyan-300 font-semibold mb-1">A friendly setup guide</p>
+          <h3 class="text-lg font-bold text-white">Get your ESP32 talking to GARUDA</h3>
+          <p class="text-sm text-slate-300 mt-1">Download the receiver sketch, upload it with Arduino IDE, then connect the board to this page.</p>
         </div>
-        <button id="closeFirmwareModalBtn" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <button id="closeFirmwareModalBtn" type="button" aria-label="Close firmware guide" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-
-      <div class="overflow-y-auto my-3 space-y-3 text-xs text-slate-300 pr-1">
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-          <div class="font-semibold text-cyan-300">Supported Serial Line Formats (115200 baud default, newline `\n` terminated):</div>
-          <p class="text-slate-400">This web dashboard automatically parses either <strong>JSON objects</strong> or <strong>24-column CSV lines</strong> printed via <code class="text-amber-300">Serial.println()</code> from your ESP32:</p>
-          <div class="font-mono text-[11px] bg-slate-950 p-2 rounded border border-slate-800 text-emerald-300 overflow-x-auto">
-            CSV Order: temp,humidity,ax,ay,az,gx,gy,gz,mx,my,mz,heading,altitude,lat,lon,gps_fix,uptime,air_time,data_rate,rssi,snr,latency,packet_size,battery,wheel_strength
+      <div class="overflow-y-auto my-4 space-y-4 text-sm text-slate-300 pr-1">
+        <section class="rounded-xl border border-cyan-900/70 bg-cyan-950/25 p-4">
+          <h4 class="font-bold text-white mb-2">Before you start</h4>
+          <p>Have your ESP32, SX1276/SX1278 (such as RA-02) receiver, USB data cable, and the matching CubeSat transmitter settings ready. The example is set to <strong class="text-amber-300">433 MHz</strong>; change that value to the frequency your radio link is configured and permitted to use.</p>
+          <p class="mt-2 text-slate-400">The GPIO numbers below are example wiring for a classic ESP32. Check your board and radio pinout before connecting power; ESP32 boards and LoRa modules can use different pins.</p>
+        </section>
+        <section class="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+          <h4 class="font-bold text-white mb-3">Upload it in Arduino IDE</h4>
+          <ol class="space-y-2 list-decimal pl-5">
+            <li>Install the ESP32 board support, then choose your exact ESP32 board.</li>
+            <li>In Library Manager, install the <strong class="text-cyan-300">LoRa</strong> library by Sandeep Mistry.</li>
+            <li>Download the sketch below and open <code class="text-cyan-200">garuda_gsu_receiver.ino</code>.</li>
+            <li>Connect the ESP32 with a USB data cable. Choose its board and port in Arduino IDE, then click <strong class="text-white">Upload</strong>.</li>
+            <li>When upload completes, open Serial Monitor at <strong class="text-white">115200 baud</strong>. The receiver sends one newline-terminated line for each packet.</li>
+          </ol>
+          <div class="mt-3 flex flex-wrap gap-3 text-xs">
+            <a class="text-cyan-300 underline underline-offset-2" href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html" target="_blank" rel="noopener noreferrer">ESP32 board setup</a>
+            <a class="text-cyan-300 underline underline-offset-2" href="https://docs.arduino.cc/software/ide-v2/tutorials/getting-started/ide-v2-uploading-a-sketch/" target="_blank" rel="noopener noreferrer">Arduino upload steps</a>
+            <a class="text-cyan-300 underline underline-offset-2" href="https://github.com/sandeepmistry/arduino-LoRa" target="_blank" rel="noopener noreferrer">LoRa library &amp; wiring</a>
           </div>
-        </div>
-
+        </section>
+        <section class="rounded-xl border border-amber-900/60 bg-amber-950/20 p-4">
+          <h4 class="font-bold text-amber-200 mb-1">A quick note about the data</h4>
+          <p class="text-slate-300">This receiver forwards each LoRa payload and adds RSSI, SNR, and packet size. Your transmitter’s payload format must match what GARUDA expects. The receiver does not create missing sensor readings or convert an arbitrary payload into the dashboard’s full telemetry format.</p>
+        </section>
         <div class="relative">
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-semibold text-white">Arduino / ESP32 GSU Receiver Code (SX1276 / SX1278 / RA-02 LoRa):</span>
-            <button id="copyFirmwareBtn" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px] font-medium">
-              Copy ESP32 Code
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div><h4 class="font-bold text-white">Receiver sketch</h4><p class="text-xs text-slate-400">Example pins: SCK 18 · MISO 19 · MOSI 23 · NSS 5 · RESET 14 · DIO0 2</p></div>
+            <div class="flex gap-2">
+              <button id="downloadFirmwareBtn" type="button" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Download .ino</button>
+              <button id="copyFirmwareBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-700 text-xs font-semibold">Copy code</button>
+            </div>
           </div>
-          <pre id="firmwareCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-slate-200 overflow-x-auto leading-relaxed">#include &lt;SPI.h&gt;
+          <pre id="firmwareCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">#include &lt;SPI.h&gt;
 #include &lt;LoRa.h&gt;
 
-// ESP32 / ESP32-Mini LoRa Pin Definitions (Adjust for your wiring)
+// Example pin map for a classic ESP32. Change to match your wiring.
 #define LORA_SCK   18
 #define LORA_MISO  19
 #define LORA_MOSI  23
-#define LORA_SS    5
+#define LORA_SS     5
 #define LORA_RST   14
-#define LORA_DIO0  2
+#define LORA_DIO0   2
 
 void setup() {
   Serial.begin(115200);
-  while (!Serial);
-
   SPI.begin(LORA_SCK, LORA_MISO, LORA_MOSI, LORA_SS);
   LoRa.setPins(LORA_SS, LORA_RST, LORA_DIO0);
 
-  // Use 433E6, 868E6, or 915E6 depending on your region
+  // Set this to the frequency used by your transmitter and allowed locally.
   if (!LoRa.begin(433E6)) {
-    Serial.println("{\"error\":\"LoRa init failed\"}");
-    while (1);
+    Serial.println("{"error":"LoRa init failed"}");
+    while (true) delay(100);
   }
   LoRa.setSpreadingFactor(7);
   LoRa.setSignalBandwidth(125E3);
@@ -1243,48 +1358,40 @@ void setup() {
 
 void loop() {
   int packetSize = LoRa.parsePacket();
-  if (packetSize) {
-    String rxPayload = "";
-    while (LoRa.available()) {
-      rxPayload += (char)LoRa.read();
-    }
-    int rssi = LoRa.packetRssi();
-    float snr = LoRa.packetSnr();
+  if (packetSize <= 0) return;
 
-    // If CubeSat sends CSV payload: temp,hum,ax,ay,az,gx,gy,gz,mx,my,mz,hdg,alt,lat,lon,fix,up,toa,dr,lat_ms,batt,wheel
-    // Append GSU measured RSSI, SNR, and Packet Size or forward JSON directly to browser:
-    Serial.print(rxPayload);
-    Serial.print(",");
-    Serial.print(rssi);
-    Serial.print(",");
-    Serial.print(snr, 1);
-    Serial.print(",");
-    Serial.println(packetSize);
+  String payload;
+  while (LoRa.available()) {
+    payload += (char)LoRa.read();
   }
+
+  Serial.print(payload);
+  Serial.print(",");
+  Serial.print(LoRa.packetRssi());
+  Serial.print(",");
+  Serial.print(LoRa.packetSnr(), 1);
+  Serial.print(",");
+  Serial.println(packetSize);
 }</pre>
         </div>
       </div>
-
-      <div class="pt-3 border-t border-slate-800 flex justify-end">
-        <button id="closeFirmwareModalFooterBtn" type="button" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs">
-          Done
-        </button>
-      </div>
+      <div class="pt-3 border-t border-slate-800 flex justify-end"><button id="closeFirmwareModalFooterBtn" type="button" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">Done</button></div>
     </div>
   </div>
-
   <script>
     // =========================================================================
     // CubeSat GSU Telemetry State & Buffer
 
     // =========================================================================
-    const MAX_CHART_POINTS = 35;
+    const MAX_CHART_POINTS = 300;
+    const chartTimestamps = [];
     const GSU_BASE_COORDS = { lat: 20.59350, lon: 78.96280 }; // G.A.R.U.D.A. GSU Ground Station reference coordinates
 
     const state = {
       mode: 'sim', // 'sim' | 'serial'
       paused: false,
       serialConnected: false,
+      lastUsefulTelemetryAt: 0,
       port: null,
       reader: null,
       keepReading: false,
@@ -1293,6 +1400,7 @@ void loop() {
       startTimeMs: Date.now(),
       telemetryLog: [],
       rawSerialLines: [],
+      injectedPacketCount: 0,
       groundTrack: [],
       centerMapOnSat: true,
       current: {
@@ -1550,6 +1658,8 @@ void loop() {
     // Add the newest reading to a graph and let the oldest slide off the edge, so you always see the most recent stretch of the flight.
     function pushChartData(pkt) {
       const label = pkt.timestamp;
+      chartTimestamps.push(Date.now());
+      if (chartTimestamps.length > MAX_CHART_POINTS) chartTimestamps.shift();
       const allCharts = [tempChart, accelChart, powerSignalChart, wheelAltChart, gyroChart, magChart];
 
       allCharts.forEach(ch => {
@@ -1575,6 +1685,63 @@ void loop() {
       pushSeries(wheelAltChart, [pkt.wheel_strength, pkt.altitude]);
       pushSeries(gyroChart, [pkt.gx, pkt.gy, pkt.gz]);
       pushSeries(magChart, [pkt.mx, pkt.my, pkt.mz]);
+    }
+
+    async function exportChartsPdf() {
+      const Pdf = window.jspdf && window.jspdf.jsPDF;
+      if (!Pdf) { showToast('PDF export is unavailable. Check your internet connection and reload the page.'); return; }
+      const sourceCharts = [
+        { title: 'Temperature and humidity', chart: tempChart },
+        { title: 'Acceleration', chart: accelChart },
+        { title: 'Battery and radio signal', chart: powerSignalChart },
+        { title: 'Reaction wheel and altitude', chart: wheelAltChart },
+        { title: 'Gyroscope', chart: gyroChart },
+        { title: 'Magnetometer', chart: magChart }
+      ];
+      const rangeValue = document.getElementById('chartPdfRange').value;
+      const latest = chartTimestamps[chartTimestamps.length - 1];
+      const cutoff = rangeValue === 'all' || latest === undefined ? -Infinity : latest - Number(rangeValue) * 1000;
+      const indexes = chartTimestamps.map((time, index) => time >= cutoff ? index : -1).filter(index => index >= 0);
+      if (!indexes.length) { showToast('No chart samples are available for that time range yet.'); return; }
+      const firstTime = new Date(chartTimestamps[indexes[0]]);
+      const lastTime = new Date(chartTimestamps[indexes[indexes.length - 1]]);
+      const timeLabel = date => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const mission = GARUDA.names().cubesat || 'CubeSat';
+      const pdf = new Pdf({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const renderCanvas = document.createElement('canvas');
+      renderCanvas.width = 1600; renderCanvas.height = 480;
+      renderCanvas.style.cssText = 'position:fixed;left:-20000px;top:0;width:1600px;height:480px';
+      document.body.appendChild(renderCanvas);
+      const background = { id: 'pdfWhiteBackground', beforeDraw(chart) { const ctx = chart.ctx; ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, chart.width, chart.height); ctx.restore(); } };
+      try {
+        sourceCharts.forEach(({ title, chart }, index) => {
+          if (index > 0 && index % 2 === 0) pdf.addPage();
+          if (index % 2 === 0) {
+            pdf.setFontSize(17); pdf.setTextColor(30, 30, 34);
+            pdf.text(index === 0 ? 'G.A.R.U.D.A. Telemetry Charts' : 'G.A.R.U.D.A. Telemetry Charts (continued)', 14, 15);
+            pdf.setFontSize(10); pdf.setTextColor(90, 90, 96);
+            pdf.text(mission + '  |  ' + timeLabel(firstTime) + ' - ' + timeLabel(lastTime) + '  |  ' + indexes.length + ' samples', 14, 22);
+          }
+          const options = JSON.parse(JSON.stringify(chart.config.options || {}));
+          options.responsive = false; options.maintainAspectRatio = false; options.animation = false;
+          options.plugins = { ...(options.plugins || {}), legend: { ...((options.plugins && options.plugins.legend) || {}), position: 'top' } };
+          const filteredData = { labels: indexes.map(i => chart.data.labels[i]), datasets: chart.data.datasets.map(dataset => ({ ...dataset, data: indexes.map(i => dataset.data[i]) })) };
+          const exportChart = new Chart(renderCanvas.getContext('2d'), { type: chart.config.type, data: filteredData, options, plugins: [background] });
+          const image = exportChart.toBase64Image('image/png', 1);
+          exportChart.destroy();
+          const pagePos = index % 2, y = pagePos === 0 ? 31 : 119;
+          pdf.setFontSize(11); pdf.setTextColor(30, 30, 34); pdf.text(title, 14, y - 3);
+          pdf.addImage(image, 'PNG', 14, y, 269, 78, undefined, 'FAST');
+          if (pagePos === 1 || index === sourceCharts.length - 1) {
+            pdf.setFontSize(8); pdf.setTextColor(110, 110, 116);
+            pdf.text('G.A.R.U.D.A.  |  ' + mission + '  |  Page ' + (Math.floor(index / 2) + 1), 14, 204);
+          }
+        });
+        pdf.save(GARUDA.fileName('telemetry_charts', 'pdf'));
+        showToast('Saved ' + indexes.length + ' chart samples (' + timeLabel(firstTime) + ' to ' + timeLabel(lastTime) + ') as PDF.');
+      } catch (error) {
+        showToast('Could not create the chart PDF: ' + (error.message || 'please try again.'));
+      } finally { renderCanvas.remove(); }
     }
 
     // =========================================================================
@@ -1786,22 +1953,30 @@ void loop() {
     // =========================================================================
     // Telemetry Update & DOM Synchronizer
     // =========================================================================
-    function appendSerialConsole(rawText) {
-      state.rawSerialLines.push(rawText);
-      if (state.rawSerialLines.length > 500) {
-        state.rawSerialLines.shift();
-      }
+    function appendSerialConsole(rawText, origin = null) {
+      const taggedLine = origin ? '[' + origin.id + '] ' + rawText : rawText;
+      state.rawSerialLines.push(taggedLine);
+      if (state.rawSerialLines.length > 500) state.rawSerialLines.shift();
       const box = document.getElementById('serialConsoleBox');
       const lineEl = document.createElement('div');
       lineEl.className = 'border-b border-slate-900 pb-0.5 break-all';
-      lineEl.innerHTML = `<span class="text-slate-500">[${state.current.timestamp}]</span> <span class="text-cyan-300">${rawText.replace(/</g, '&lt;')}</span>`;
+      const time = document.createElement('span');
+      time.className = 'text-slate-500';
+      time.textContent = '[' + state.current.timestamp + '] ';
+      lineEl.appendChild(time);
+      if (origin) {
+        const badge = document.createElement('span');
+        badge.className = 'packet-origin-injected';
+        badge.textContent = origin.id + ' · INJECTED TEST DATA ';
+        lineEl.appendChild(badge);
+      }
+      const body = document.createElement('span');
+      body.className = origin ? 'packet-data-injected' : 'text-cyan-300';
+      body.textContent = rawText;
+      lineEl.appendChild(body);
       box.appendChild(lineEl);
-      while (box.children.length > 80) {
-        box.removeChild(box.firstChild);
-      }
-      if (document.getElementById('autoScrollCheck').checked) {
-        box.scrollTop = box.scrollHeight;
-      }
+      while (box.children.length > 80) box.removeChild(box.firstChild);
+      if (document.getElementById('autoScrollCheck').checked) box.scrollTop = box.scrollHeight;
     }
 
     function updateDashboardUI() {
@@ -1917,7 +2092,7 @@ void loop() {
     // Serial Packet Parser (Supports JSON and 24-value CSV from ESP32)
     // =========================================================================
     // Once a packet makes sense, it lands here. We tidy it up, borrow any missing values from the last packet, and remember it for the charts and exports.
-    function ingestTelemetryPacket(partialObj, rawLineStr = null) {
+    function ingestTelemetryPacket(partialObj, rawLineStr = null, origin = null) {
       if (state.paused) return;
       const now = new Date();
       const timeStr = now.toTimeString().split(' ')[0];
@@ -1934,7 +2109,7 @@ void loop() {
       // Let the Testing Lab peek at every packet (it stays quiet unless a test is running).
       if (window.__testPacketHook) window.__testPacketHook(merged, partialObj);
       state.packetCount += 1;
-      state.telemetryLog.push({ ...merged, packet_id: state.packetCount });
+      state.telemetryLog.push({ ...merged, packet_id: state.packetCount, source: origin ? 'injected test' : (rawLineStr ? 'ESP32 USB' : 'simulator'), source_id: origin ? origin.id : '' });
 
       state.groundTrack.push({ lat: merged.lat, lon: merged.lon });
       if (state.groundTrack.length > 120) {
@@ -1964,13 +2139,19 @@ void loop() {
         wheel: +merged.wheel_strength.toFixed(1)
       });
 
-      appendSerialConsole(serialString);
+      appendSerialConsole(serialString, origin);
       pushChartData(merged);
       updateDashboardUI();
     }
 
+    // Count only recognized numeric sensor fields as useful CubeSat telemetry.
+    function hasUsefulJsonTelemetry(packet) {
+      const sensorKeys = ['temp','temperature','humidity','hum','ax','accel_x','ay','accel_y','az','accel_z','gx','gyro_x','gy','gyro_y','gz','gyro_z','mx','mag_x','my','mag_y','mz','mag_z','heading','hdg','altitude','alt','lat','latitude','lon','longitude','rssi','snr','battery','batt','wheel','wheel_strength'];
+      return sensorKeys.some(key => packet[key] !== undefined && packet[key] !== null && packet[key] !== '' && Number.isFinite(Number(packet[key])));
+    }
+
     // Your ESP32 can speak JSON ({"temp":26.1,...}) or plain CSV. We try both, so you never have to worry about which one your sketch prints.
-    function parseIncomingSerialLine(line) {
+    function parseIncomingSerialLine(line, origin = null) {
       const trimmed = line.trim();
       if (!trimmed) return;
       // Here's a friendly middleman: the Testing Lab gets first look at each line.
@@ -2017,7 +2198,15 @@ void loop() {
           }
           mapped.wheel_strength = num(parsed.wheel_strength ?? parsed.wheel, state.current.wheel_strength);
 
-          ingestTelemetryPacket(mapped, trimmed);
+          if (state.serialConnected && !origin && hasUsefulJsonTelemetry(parsed)) {
+            state.lastUsefulTelemetryAt = Date.now();
+            updateHeaderDotAndButtons();
+          }
+          if (state.serialConnected && !origin && parts.slice(0, 6).filter(value => Number.isFinite(parseFloat(value))).length >= 2) {
+          state.lastUsefulTelemetryAt = Date.now();
+          updateHeaderDotAndButtons();
+        }
+        ingestTelemetryPacket(mapped, trimmed, origin);
           return;
         } catch (err) {
           // Fall through to CSV parser if invalid JSON
@@ -2058,9 +2247,9 @@ void loop() {
           battery: n(23, state.current.battery),
           wheel_strength: n(24, state.current.wheel_strength)
         };
-        ingestTelemetryPacket(mapped, trimmed);
+        ingestTelemetryPacket(mapped, trimmed, origin);
       } else {
-        appendSerialConsole(trimmed);
+        appendSerialConsole(trimmed, origin);
       }
     }
 
@@ -2082,10 +2271,14 @@ void loop() {
       try {
         const baudRate = parseInt(document.getElementById('baud').value, 10) || 115200;
         const port = await navigator.serial.requestPort();
-        await port.open({ baudRate });
+        await port.open({ baudRate, dataBits: 8, stopBits: 1, parity: 'none', bufferSize: 4096 });
+        try { await port.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (signalError) { /* Optional on some USB bridges. */ }
 
         state.port = port;
-        state.serialConnected = true;
+        state.portDisconnectHandler = () => { if (state.port === port) disconnectWebSerial(); };
+        navigator.serial.addEventListener('disconnect', state.portDisconnectHandler);
+        state.lastUsefulTelemetryAt = 0;
+      state.serialConnected = true;
         state.mode = 'serial';
         state.keepReading = true;
 
@@ -2106,16 +2299,20 @@ void loop() {
           state.reader = null;
         }
         if (state.port) {
+          if (state.portDisconnectHandler) navigator.serial.removeEventListener('disconnect', state.portDisconnectHandler);
+          try { await state.port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (signalError) { /* Optional on some USB bridges. */ }
           await state.port.close();
           state.port = null;
+          state.portDisconnectHandler = null;
         }
       } catch (e) {
         // Ignore close errors
       }
       state.serialConnected = false;
+      state.lastUsefulTelemetryAt = 0;
       state.mode = 'sim';
       updateConnectionStatusUI();
-      showToast('ESP32 unplugged. No worries, I\u2019ve switched back to practice mode so you can keep exploring.');
+      showToast('Serial connection closed. Practice mode is available.');
     }
 
     // Here's where the magic happens: reading the live LoRa packets from the USB serial port! This loop quietly listens, chops the bytes into lines, and hands each line to the parser.
@@ -2141,6 +2338,7 @@ void loop() {
           break;
         } finally {
           reader.releaseLock();
+          if (state.reader === reader) state.reader = null;
         }
       }
     }
@@ -2152,6 +2350,8 @@ void loop() {
       const dot = document.getElementById('connectionDot');
       const text = document.getElementById('connectionModeText');
       const label = document.getElementById('connectSerialLabel');
+      const headerConnect = document.getElementById('conn');
+      if (headerConnect) { headerConnect.textContent = state.serialConnected ? 'Disconnect' : 'Connect'; headerConnect.setAttribute('aria-label', state.serialConnected ? 'Disconnect from ESP32' : 'Connect to ESP32'); }
       const simBtn = document.getElementById('modeSimBtn');
       const serBtn = document.getElementById('modeSerialBtn');
 
@@ -2256,7 +2456,7 @@ void loop() {
         'mag_x','mag_y','mag_z',
         'heading_deg','altitude_m','latitude','longitude','gps_fix',
         'uptime_s','air_time_ms','data_rate_kbps','rssi_dbm','snr_db',
-        'latency_ms','packet_size_bytes','battery_pct','wheel_strength_pct'
+        'latency_ms','packet_size_bytes','battery_pct','wheel_strength_pct','source','source_id'
       ];
       const rows = state.telemetryLog.map(r => [
         r.packet_id, r.timestamp, r.temp.toFixed(2), r.humidity.toFixed(2),
@@ -2265,7 +2465,7 @@ void loop() {
         r.mx, r.my, r.mz,
         r.heading, r.altitude, r.lat, r.lon, `"${r.gps_fix}"`,
         r.uptime, r.air_time, r.data_rate, r.rssi, r.snr,
-        r.latency, r.packet_size, r.battery, r.wheel_strength
+        r.latency, r.packet_size, r.battery, r.wheel_strength, r.source, r.source_id
       ].join(','));
 
       const csvContent = [headers.join(','), ...rows].join('\n');
@@ -2278,6 +2478,49 @@ void loop() {
       const jsonContent = JSON.stringify(state.telemetryLog, null, 2);
       triggerFileDownload('garuda_flight_log.json', jsonContent, 'application/json');
       showToast(`Saved ${state.telemetryLog.length} packets as JSON. Enjoy!`);
+    }
+
+    function exportRawSerialLogPdf() {
+      const Pdf = window.jspdf && window.jspdf.jsPDF;
+      if (!Pdf) { showToast('PDF export is unavailable. Check your internet connection and reload the page.'); return; }
+      if (!state.rawSerialLines.length) { showToast('There are no serial lines to export yet.'); return; }
+      const pdf = new Pdf({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const meta = GARUDA.meta();
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 42;
+      const lineHeight = 11;
+      let y = 0;
+      function addHeader(continued) {
+        pdf.setTextColor(35, 35, 40); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15);
+        pdf.text(continued ? 'G.A.R.U.D.A. Serial Stream Log (continued)' : 'G.A.R.U.D.A. Serial Stream Log', margin, 38);
+        pdf.setFont('helvetica', 'normal'); pdf.setTextColor(90, 90, 98); pdf.setFontSize(9);
+        if (!continued) {
+          pdf.text('CubeSat: ' + meta.cubesat + '   Team: ' + meta.team + '   Captured lines: ' + state.rawSerialLines.length, margin, 54);
+          pdf.text('Exported: ' + meta.exported_date + ' ' + meta.exported_time, margin, 67);
+          y = 88;
+        } else y = 58;
+      }
+      addHeader(false);
+      pdf.setFont('courier', 'normal'); pdf.setFontSize(8.5);
+      state.rawSerialLines.forEach((raw, index) => {
+        const injected = raw.startsWith('[INJECTED-');
+        const text = String(index + 1).padStart(4, '0') + '  ' + raw;
+        const wrapped = pdf.splitTextToSize(text, pageWidth - margin * 2);
+        const needed = wrapped.length * lineHeight + 3;
+        if (y + needed > pageHeight - 42) { pdf.addPage(); addHeader(true); pdf.setFont('courier', 'normal'); pdf.setFontSize(8.5); }
+        pdf.setTextColor(...(injected ? [146, 86, 0] : [45, 55, 65]));
+        pdf.text(wrapped, margin, y, { lineHeightFactor: 1.15 });
+        y += needed;
+      });
+      const pages = pdf.internal.getNumberOfPages();
+      for (let page = 1; page <= pages; page++) {
+        pdf.setPage(page); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(110, 110, 116);
+        pdf.text('Injected test lines are marked with their INJECTED ID.', margin, pageHeight - 20);
+        pdf.text('Page ' + page + ' of ' + pages, pageWidth - margin, pageHeight - 20, { align: 'right' });
+      }
+      pdf.save(GARUDA.fileName('raw_serial_log', 'pdf'));
+      showToast('Saved ' + state.rawSerialLines.length + ' serial lines as PDF.');
     }
 
     function exportRawSerialLog() {
@@ -2330,20 +2573,18 @@ void loop() {
     document.getElementById('downloadCsvBtn').addEventListener('click', exportTelemetryCsv);
     document.getElementById('downloadJsonBtn').addEventListener('click', exportTelemetryJson);
     document.getElementById('downloadRawLogBtn').addEventListener('click', exportRawSerialLog);
+    document.getElementById('downloadRawLogPdfBtn').addEventListener('click', exportRawSerialLogPdf);
 
     document.getElementById('clearLogBufferBtn').addEventListener('click', () => {
-      state.telemetryLog = [];
-      state.rawSerialLines = [];
-      state.packetCount = 0;
-      document.getElementById('serialConsoleBox').innerHTML = '';
-      updateDashboardUI();
+      clearTelemetrySession();
       showToast('All clear! Fresh start for your recording.');
     });
 
     document.getElementById('injectSerialBtn').addEventListener('click', () => {
       const input = document.getElementById('manualSerialInput');
-      const val = input.value.trim() || '{"temp":27.3,"humidity":38.4,"ax":0.22,"ay":-0.11,"az":9.79,"rssi":-66,"snr":10.4,"altitude":1495,"wheel":72.5}';
-      parseIncomingSerialLine(val);
+      const val = input.value.trim() || '{"temp":27.3,"humidity":39.5,"ax":0.12,"ay":-0.04,"az":9.80,"rssi":-68,"snr":10.4,"altitude":1495,"wheel":72.5}';
+      const injectedId = 'INJECTED-' + String(++state.injectedPacketCount).padStart(5, '0');
+      parseIncomingSerialLine(val, { kind: 'injected', id: injectedId });
       input.value = '';
     });
 
@@ -2394,22 +2635,23 @@ void loop() {
     document.getElementById('closeFirmwareModalFooterBtn').addEventListener('click', () => {
       firmwareModal.classList.add('hidden');
     });
-    document.getElementById('copyFirmwareBtn').addEventListener('click', () => {
-      const code = document.getElementById('firmwareCodeBlock').innerText;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).catch(() => {});
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      document.getElementById('copyFirmwareBtn').textContent = 'Copied!';
-      setTimeout(() => {
-        document.getElementById('copyFirmwareBtn').textContent = 'Copy ESP32 Code';
-      }, 1800);
+    document.getElementById('copyFirmwareBtn').addEventListener('click', async () => {
+      const code = document.getElementById('firmwareCodeBlock').textContent;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(code);
+        else {
+          const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta);
+          ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        document.getElementById('copyFirmwareBtn').textContent = 'Copied';
+      } catch { document.getElementById('copyFirmwareBtn').textContent = 'Copy failed'; }
+      setTimeout(() => { document.getElementById('copyFirmwareBtn').textContent = 'Copy code'; }, 1800);
+    });
+    document.getElementById('downloadFirmwareBtn').addEventListener('click', () => {
+      const code = document.getElementById('firmwareCodeBlock').textContent;
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a'); link.href = url; link.download = 'garuda_gsu_receiver.ino'; link.click();
+      URL.revokeObjectURL(url);
     });
 
 
@@ -2870,7 +3112,6 @@ void loop() {
     document.getElementById('tabCyberPage').addEventListener('click', () => switchDashboardPage('cyber'));
     document.getElementById('backToMortisBtn').addEventListener('click', () => switchDashboardPage('both'));
 
-    document.getElementById('gen2ViewBtn').addEventListener('click', () => switchDashboardPage('both'));
 
     // Window Resize & Animation Loops
     window.addEventListener('resize', () => {
@@ -3048,6 +3289,13 @@ void loop() {
       saveOps();
       logAdd('SYSTEM', 'Log cleared');
     });
+    document.getElementById('exportMissionLogXlsx').addEventListener('click', () => {
+      if (!LOG_OPS.length) { setHeaderNote('The mission log is empty. Add or record an entry before exporting.'); return; }
+      const rows = LOG_OPS.map(({ t, type, msg }) => ({ time: t, type, message: msg }));
+      GARUDA.exportXlsx(rows, 'garuda_mission_log');
+      setHeaderNote('Exported ' + rows.length + ' mission log entries to Excel.');
+    });
+
     document.getElementById('lc').addEventListener('click', async () => {
       const txt = 'time,type,message\n' + LOG_OPS.map(l => [l.t, l.type, '"' + l.msg.replace(/"/g, '""') + '"'].join(',')).join('\n');
       try {
@@ -3061,18 +3309,70 @@ void loop() {
 
     // Header Controls from Redesigned File (#m-sim, #m-ser, #pausebtn, #skb, #theme, #tab-tel, #tab-ops)
     function updateHeaderDotAndButtons() {
-      const live = S_MORTIS.on && !state.paused;
+      const freshTelemetry = state.lastUsefulTelemetryAt > 0 && Date.now() - state.lastUsefulTelemetryAt < 6000;
+      const status = state.serialConnected ? (freshTelemetry ? 'connected' : 'waiting') : 'disconnected';
+      const statusLabel = status === 'connected' ? 'Connected · telemetry flowing' : status === 'waiting' ? 'Controller connected · waiting for telemetry' : 'No microcontroller connected';
       const dot = document.getElementById('dot');
-      if (dot) dot.style.background = live ? '#16a34a' : '#d9302b';
-      const pill = document.getElementById('pillTxt');
-      if (pill) pill.textContent = state.paused ? 'Paused · take a breather' : (state.serialConnected ? 'Live from your ESP32' : (state.mode === 'serial' ? 'Waiting for your ESP32… plug it in and let\u2019s go!' : 'Practice mode · simulated LoRa'));
-      const hint = document.getElementById('ghHint');
-      if (hint) hint.textContent = state.paused ? 'Paused. Press \u201cResume the stream\u201d to keep going.' : (state.serialConnected ? 'Live data is flowing from your CubeSat. Use \u201cSave data\u201d any time to keep a copy.' : (state.mode === 'serial' ? 'Plug in your ESP32 with the USB cable, then press \u201cConnect my ESP32\u201d.' : 'You\u2019re in practice mode with simulated packets. To use real data, choose \u201cLive ESP32\u201d.'));
+      const pill = document.getElementById('connectionStatusPill');
+      const name = document.getElementById('satNameLbl');
+      const text = document.getElementById('pillTxt');
+      if (text) text.textContent = statusLabel;
+      [pill, name].forEach(el => {
+        if (!el) return;
+        el.classList.remove('status-connected', 'status-waiting', 'status-disconnected');
+        el.classList.add('status-' + status);
+      });
+      if (dot) {
+        dot.classList.toggle('status-pulse', status === 'waiting');
+        dot.style.background = status === 'connected' ? '#16a34a' : status === 'waiting' ? '#facc15' : '#ef4444';
+      }
       const pb = document.getElementById('pausebtn');
-      if (pb) pb.textContent = state.paused ? 'Resume the stream' : 'Pause the stream';
+      if (pb) {
+        const resume = state.paused;
+        const label = document.getElementById('headerPauseLabel');
+        const iconPath = document.querySelector('#headerPauseIcon path');
+        if (label) label.textContent = resume ? 'Resume' : 'Pause';
+        if (iconPath) {
+          iconPath.setAttribute('d', resume ? 'M8 5v14l11-7Z' : 'M8 5v14M16 5v14');
+          iconPath.setAttribute('fill', resume ? 'currentColor' : 'none');
+          iconPath.setAttribute('stroke', resume ? 'none' : 'currentColor');
+        }
+        pb.setAttribute('aria-label', resume ? 'Resume stream' : 'Pause stream');
+        pb.setAttribute('aria-pressed', resume ? 'true' : 'false');
+        pb.title = resume ? 'Resume stream' : 'Pause stream';
+      }
+    }
+    updateHeaderDotAndButtons();
+    setInterval(updateHeaderDotAndButtons, 1000);
+
+    function clearTelemetrySession() {
+      state.telemetryLog.length = 0;
+      state.rawSerialLines.length = 0;
+      state.packetCount = 0;
+      state.groundTrack.length = 0;
+      chartTimestamps.length = 0;
+      [tempChart, accelChart, powerSignalChart, wheelAltChart, gyroChart, magChart].forEach(chart => {
+        chart.data.labels.length = 0;
+        chart.data.datasets.forEach(dataset => { dataset.data.length = 0; });
+        chart.update('none');
+      });
+      Object.values(H_MORTIS).flat().forEach(series => { series.length = 0; });
+      S_MORTIS.log.length = 0;
+      S_MORTIS.t = 0;
+      const serialConsole = document.getElementById('serialConsoleBox');
+      const mortisDump = document.getElementById('mortisSerialDump');
+      if (serialConsole) serialConsole.replaceChildren();
+      if (mortisDump) mortisDump.replaceChildren();
+      const rowCount = document.getElementById('mExportRows');
+      if (rowCount) rowCount.textContent = '0';
+      const packetCount = document.getElementById('m-p2-pkts');
+      if (packetCount) packetCount.textContent = '0';
+      updateDashboardUI();
+      renderMortisAll();
     }
 
     document.getElementById('m-sim').addEventListener('click', () => {
+      state.paused = false;
       state.mode = 'sim';
       document.getElementById('m-sim').classList.add('act');
       document.getElementById('m-sim').setAttribute('aria-pressed', 'true');
@@ -3085,14 +3385,19 @@ void loop() {
     });
 
     document.getElementById('m-ser').addEventListener('click', () => {
+      const enteringLiveMode = state.mode !== 'serial';
+      state.paused = false;
+      if (enteringLiveMode) clearTelemetrySession();
       state.mode = 'serial';
       document.getElementById('m-ser').classList.add('act');
       document.getElementById('m-ser').setAttribute('aria-pressed', 'true');
       document.getElementById('m-sim').classList.remove('act');
       document.getElementById('m-sim').setAttribute('aria-pressed', 'false');
-      logAdd('EVENT', 'Source: USB serial');
+      setMortisOn(false);
+      setHeaderNote('Simulator paused and previous sample data cleared. Connect your ESP32 to begin a live recording.');
+      logAdd('EVENT', 'Source: USB serial; simulator paused and prior sample readings cleared');
       if (!state.serialConnected) {
-        setHeaderNote('Ready when you are! Plug in your ESP32 and press “Connect my ESP32”.');
+        setHeaderNote('Simulator paused; previous sample data cleared. Plug in your ESP32 and press “Connect my ESP32”.');
       }
       updateHeaderDotAndButtons();
     });
@@ -3112,7 +3417,12 @@ void loop() {
     function setTheme(t) {
       document.documentElement.dataset.theme = t;
       const thBtn = document.getElementById('theme');
-      if (thBtn) thBtn.textContent = t === 'dark' ? '☀ Day mode' : '🌙 Night mode';
+      if (thBtn) {
+        thBtn.setAttribute('aria-checked', t === 'dark' ? 'true' : 'false');
+        thBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to day mode' : 'Switch to night mode');
+        thBtn.title = t === 'dark' ? 'Switch to day mode' : 'Switch to night mode';
+        thBtn.querySelector('.theme-switch-thumb').textContent = t === 'dark' ? '☾' : '☀';
+      }
       try { localStorage.setItem('mortis-theme', t); } catch (e) {}
       renderMortisAll();
     }
@@ -3133,10 +3443,10 @@ void loop() {
       if (e.target.matches && e.target.matches('.fixed.inset-0.z-50')) e.target.classList.add('hidden');
     });
 
-    // ---- Your details: asked on the Welcome page, editable here with the pencil button ----
+    // ---- Names: the CubeSat name is set on the Welcome page and shared with the Testing Lab ----
     document.addEventListener('DOMContentLoaded', function () {
-      const ov = document.getElementById('setupOv'), box = document.getElementById('setupFields'), cancel = document.getElementById('setupCancel');
-      // Show the saved CubeSat name, team and operator in the header and the browser tab.
+      const ov = document.getElementById('setupOv'), nameIn = document.getElementById('setupName'), authIn = document.getElementById('setupAuthor');
+      const cancel = document.getElementById('setupCancel');
       function apply() {
         const n = GARUDA.names();
         document.getElementById('satNameLbl').textContent = n.cubesat || 'Name your CubeSat';
@@ -3145,18 +3455,23 @@ void loop() {
         if (sub) {
           let chip = document.getElementById('authorChip');
           if (!chip) { chip = document.createElement('span'); chip.id = 'authorChip'; sub.appendChild(chip); }
-          chip.textContent = (n.team ? ' \u00b7 Team: ' + n.team + (n.teamId ? ' (ID ' + n.teamId + ')' : '') : '') + (n.operator ? ' \u00b7 On duty: ' + n.operator : '');
+          chip.textContent = n.operator ? ' \u00b7 Operator: ' + n.operator : '';
         }
       }
       function open() {
-        box.innerHTML = GARUDA.formHtml('telemetry');
+        const n = GARUDA.names();
+        nameIn.value = n.cubesat || ''; authIn.value = n.operator || '';
         ov.classList.add('open');
-        const f = box.querySelector('input'); if (f) setTimeout(() => f.focus(), 30);
+        setTimeout(() => { nameIn.focus(); nameIn.select(); }, 30);
       }
-      function done() { GARUDA.setNames(GARUDA.readForm(box)); apply(); ov.classList.remove('open'); }
+      function done() {
+        GARUDA.setNames({ cubesat: nameIn.value.trim(), operator: authIn.value.trim() });
+        apply();
+        ov.classList.remove('open');
+      }
       document.getElementById('setupGo').addEventListener('click', done);
       cancel.addEventListener('click', () => ov.classList.remove('open'));
-      box.addEventListener('keydown', e => { if (e.key === 'Enter') done(); });
+      [nameIn, authIn].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') done(); }));
       document.getElementById('editMissionBtn').addEventListener('click', open);
       apply();
     });
@@ -3167,38 +3482,39 @@ void loop() {
       // Keep the footer year fresh so you never have to edit it again.
       
       // Not every browser can talk to USB hardware. If this one can't, say so kindly (and keep practice mode available).
-      if (!('serial' in navigator)) {
-        document.getElementById('browserWarn').hidden = false;
-        document.getElementById('browserWarnX').addEventListener('click', () => { document.getElementById('browserWarn').hidden = true; });
+      const notice = document.getElementById('browserWarn');
+      const message = document.getElementById('startupNoticeText');
+      if ('serial' in navigator) {
+        message.textContent = 'Choose Live (ESP32 USB) to pause the simulator and start with a clean recording. Connect your board, match its baud rate, and close Arduino Serial Monitor first.';
+      } else {
+        message.textContent = 'This browser does not provide Web Serial. Practice mode still works here; use Chrome or Edge on a secure page such as HTTPS or localhost to connect an ESP32.';
       }
+      notice.showModal();
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('downloadXlsxBtn').addEventListener('click', () => {
+      document.getElementById('downloadChartsPdf').addEventListener('click', exportChartsPdf);
+
+    document.getElementById('downloadXlsxBtn').addEventListener('click', () => {
         if (!state.telemetryLog.length) { showToast('Nothing to save yet. Give it a few packets first!'); return; }
         GARUDA.exportXlsx(state.telemetryLog, 'telemetry');
         showToast('Saved your telemetry as an Excel file. Happy analysing!');
       });
-    });
-    // ---- The "Save data" menu: one place for every download ----
-    document.addEventListener('DOMContentLoaded', () => {
-      const btn = document.getElementById('saveBtn'), menu = document.getElementById('saveMenu');
-      const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-      btn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
-      // Each item presses the matching export button that lives on the "3D, Map & Charts" page.
-      menu.addEventListener('click', e => { const t = e.target.closest('[data-save]'); if (t) { document.getElementById(t.dataset.save).click(); close(); } });
-      document.addEventListener('click', e => { if (!menu.contains(e.target)) close(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     });
 </script>
 
 <footer class="gfoot">Created by Niranjan CS.</footer>
 <div class="setup-ov" id="setupOv" role="dialog" aria-modal="true" aria-labelledby="setupTtl">
   <div class="setup-box">
-    <h2 id="setupTtl">Your details</h2>
-    <p>Tell us who is on the ground station. They show in the header and on every download, with the date and time.</p>
-    <div id="setupFields"></div>
-    <div class="setup-act"><button type="button" id="setupCancel">Cancel</button><button type="button" class="go" id="setupGo">Save</button></div>
+    <h2 id="setupTtl">Welcome to telemetry</h2>
+    <p>Give your mission a name and tell us who is flying it. They show up in the header and the browser tab, and you can change them anytime with the ✎ button.</p>
+    <label for="setupName">What are we calling this mission?</label>
+    <input id="setupName" maxlength="60" autocomplete="off" placeholder="e.g. Mission Control">
+    <label for="setupAuthor">Operator / team (optional)</label>
+    <input id="setupAuthor" maxlength="60" autocomplete="off" placeholder="e.g. Your team name">
+    <label for="baud">USB serial speed</label>
+    <select id="baud" aria-label="USB serial speed"><option value="9600">9600 baud</option><option value="57600">57600 baud</option><option value="115200" selected>115200 baud</option><option value="230400">230400 baud</option></select>
+    <div class="setup-act"><button type="button" id="setupCancel">Cancel</button><button type="button" class="go" id="setupGo">Let’s fly!</button></div>
   </div>
 </div>
 </body>
